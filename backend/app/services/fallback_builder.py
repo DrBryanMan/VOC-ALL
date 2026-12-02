@@ -537,6 +537,50 @@ def build_teams_fallback() -> dict:
                 members_by_team[tid] = []
             members_by_team[tid].append(row)
 
+        # Batch fetch external collaborators (non-members who worked on team releases)
+        cur.execute("""
+            SELECT
+                rt.team_id,
+                p.id, p.notion_id, p.name, p.real_name, p.avatar, p.roles,
+                COUNT(DISTINCT arp.release_id) AS works_count,
+                COALESCE(
+                    (SELECT array_agg(t2.name ORDER BY t2.name)
+                     FROM team_members tm2
+                     JOIN teams t2 ON t2.id = tm2.team_id
+                     WHERE tm2.person_id = p.id AND tm2.is_current IS TRUE),
+                    '{}'::text[]
+                ) AS current_teams
+            FROM people p
+            JOIN anime_release_people arp ON arp.person_id = p.id
+            JOIN release_teams rt ON rt.release_id = arp.release_id
+            WHERE (rt.is_collab IS FALSE OR rt.is_collab IS NULL)
+              AND NOT EXISTS (
+                  SELECT 1 FROM team_members tm
+                  WHERE tm.team_id = rt.team_id AND tm.person_id = p.id
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM anime_release_absorptions ara
+                  WHERE ara.child_release_id = arp.release_id
+              )
+            GROUP BY rt.team_id, p.id, p.notion_id, p.name, p.real_name, p.avatar, p.roles
+            ORDER BY rt.team_id ASC, works_count DESC, p.name ASC;
+        """)
+        collaborators_by_team = {}
+        for row in cur.fetchall():
+            tid = row["team_id"]
+            if tid not in collaborators_by_team:
+                collaborators_by_team[tid] = []
+            collaborators_by_team[tid].append({
+                "id": row["id"],
+                "notion_id": row["notion_id"],
+                "name": row["name"],
+                "real_name": row.get("real_name"),
+                "avatar": row.get("avatar"),
+                "roles": row.get("roles") or [],
+                "works_count": row.get("works_count") or 0,
+                "current_teams": row.get("current_teams") or [],
+            })
+
     status_set = set()
     type_set = set()
 
@@ -574,7 +618,8 @@ def build_teams_fallback() -> dict:
             "releases_count": t.get("releases_count") or 0,
             "members_count": t.get("members_count") or 0,
             "former_names": t.get("former_names") or [],
-            "members": members_by_team.get(tid, [])
+            "members": members_by_team.get(tid, []),
+            "collaborators": collaborators_by_team.get(tid, [])
         })
 
     facets = {

@@ -5,10 +5,26 @@
  */
 
 import { Api } from '../api.js';
-import { escapeHtml, resolvePosterUrl, resolveReleasePosterUrl, initCardImagesReveal, BLANK_PIXEL, getWorksWord } from '../components/cards/cardUtils.js';
+import { escapeHtml, normalizeImagePath, resolvePosterUrl, resolveReleasePosterUrl, initCardImagesReveal, BLANK_PIXEL, getWorksWord } from '../components/cards/cardUtils.js';
 import { openMonthEventsModal } from '../components/monthEventsModal.js';
+import { withBase } from '../helpers/basePath.js';
 
 const UK_MONTHS_SHORT = ['січ.', 'лют.', 'бер.', 'квіт.', 'трав.', 'черв.', 'лип.', 'серп.', 'вер.', 'жовт.', 'лист.', 'груд.'];
+const HERO_EXCLUDED_TEAMS = new Set(['Невідомо', 'Анітюб']);
+
+function getReleasesWord(count) {
+  const n = Math.abs(Number(count) || 0);
+  const mod100 = n % 100;
+  const mod10 = n % 10;
+  if (mod100 >= 11 && mod100 <= 14) return 'релізів';
+  if (mod10 === 1) return 'реліз';
+  if (mod10 >= 2 && mod10 <= 4) return 'релізи';
+  return 'релізів';
+}
+
+function cleanHeroTeamName(name) {
+  return String(name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || String(name || '');
+}
 
 let currentSpotlightMode = 'anime'; // 'anime' | 'release'
 let cachedRandomAnime = null;
@@ -36,6 +52,8 @@ export async function renderHomeView(params, query, context = {}) {
       latestReleases,
       ongoingAnimeData,
       honorAlleyData,
+      topAnimeData,
+      topTeamsData,
     ] = await Promise.all([
       Api.getStats().catch(() => ({})),
       Api.getTitlesWithReleasesCount().catch(() => ({ count: 0 })),
@@ -52,6 +70,8 @@ export async function renderHomeView(params, query, context = {}) {
       Api.getLatestAddedReleases(8).catch(() => []),
       Api.getAnimeList({ status: 'ongoing', sort_by: 'last_edited_desc', limit: 6 }).catch(() => ({ items: [], meta: { total: 0 } })),
       Api.getHonorAlley().catch(() => ({ fallen: [], serving: [] })),
+      Api.getAnimeList({ sort_by: 'releases_desc', limit: 12 }).catch(() => ({ items: [] })),
+      Api.getTeamsList({ status: 'Активна', sort_by: 'releases_desc', limit: 15 }).catch(() => ({ items: [] })),
     ]);
     if (context?.isStale?.()) return;
 
@@ -68,51 +88,172 @@ export async function renderHomeView(params, query, context = {}) {
     const activeTeams = Number(stats.active_teams || 0);
     const completedPercent = totalReleases > 0 ? Math.round((completedReleases / totalReleases) * 100) : 0;
 
+    const topHeroTitles = (topAnimeData?.items || [])
+      .filter((a) => Boolean(resolvePosterUrl(a)))
+      .slice(0, 4);
+
+    const topHeroTeams = (topTeamsData?.items || [])
+      .filter((t) => t && t.name && !HERO_EXCLUDED_TEAMS.has(t.name.trim()) && Boolean(normalizeImagePath(t.logo)))
+      .slice(0, 9);
+
+    const extraTeamsCount = Math.max(0, Math.floor((totalTeams - topHeroTeams.length) / 10) * 10);
+    const noPosterFallback = withBase('images/no-poster.svg');
+
     const formattedTodayDate = today.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
+
+    const heroPostersHtml = topHeroTitles.map((anime) => {
+      const posterUrl = resolvePosterUrl(anime);
+      const relCount = Number(anime.releases_count || 0);
+      return `
+        <a href="#/anime/${anime.id}" class="home-hero-poster-card" title="${escapeHtml(anime.title)}">
+          <div class="home-hero-poster-frame">
+            <img
+              class="home-hero-poster-img"
+              src="${escapeHtml(posterUrl)}"
+              alt="${escapeHtml(anime.title)}"
+              loading="eager"
+              decoding="async"
+              onerror="this.onerror=null;this.src='${escapeHtml(noPosterFallback)}';"
+            >
+          </div>
+          <div class="home-hero-poster-info">
+            <span class="home-hero-poster-title">${escapeHtml(anime.title)}</span>
+            <span class="home-hero-poster-badge mono-num">${relCount} ${getReleasesWord(relCount)}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+    const heroTeamsHtml = topHeroTeams.map((team) => {
+      const logoUrl = normalizeImagePath(team.logo);
+      const relCount = Number(team.releases_count || 0);
+      const shortName = cleanHeroTeamName(team.name);
+      return `
+        <a href="#/team/${team.id}" class="home-hero-team-chip" title="${escapeHtml(team.name)} — ${relCount} ${getReleasesWord(relCount)}">
+          <div class="home-hero-team-logo-wrap">
+            <img
+              class="home-hero-team-logo"
+              src="${escapeHtml(logoUrl)}"
+              alt="${escapeHtml(team.name)}"
+              loading="lazy"
+              decoding="async"
+              onerror="this.parentElement.classList.add('is-fallback');this.remove();"
+            >
+            <i class="bi bi-people-fill home-hero-team-logo-fallback" aria-hidden="true"></i>
+          </div>
+          <div class="home-hero-team-meta">
+            <span class="home-hero-team-name">${escapeHtml(shortName)}</span>
+            <span class="home-hero-team-count mono-num">${relCount} рел.</span>
+          </div>
+        </a>
+      `;
+    }).join('');
 
     app.innerHTML = `
       <div class="home-view">
-        <!-- 1. Hero & Fast Navigation Section -->
+        <!-- 1. Hero & Catalog Showcase Section -->
         <section class="home-hero">
-          <div class="home-hero-text">
-            <span class="home-hero-badge"><i class="bi bi-shield-check"></i> Центр Прийняття Рішень / CPR</span>
-            <h1 class="home-hero-title">Каталоґ українського озвучення</h1>
-            <p class="home-hero-desc">Voice Over Catalog (VOC) — це база про ВСІ (ALL) релізи українського озвучення (та субтитрів).</p>
-          </div>
+          <div class="home-hero-grid-bg" aria-hidden="true"></div>
+          <svg class="home-hero-waves" viewBox="0 0 1600 720" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="homeHeroWaveStroke" x1="0" y1="540" x2="1180" y2="210" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.06" />
+                <stop offset="48%" stop-color="currentColor" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0.04" />
+              </linearGradient>
+            </defs>
+            <path d="M-40 460 C 260 375, 520 560, 820 355 C 1060 190, 1280 185, 1640 275" stroke="url(#homeHeroWaveStroke)" stroke-width="1.6" />
+            <path d="M-40 484 C 265 399, 525 582, 825 377 C 1065 212, 1285 207, 1640 297" stroke="url(#homeHeroWaveStroke)" stroke-width="1.35" />
+            <path d="M-40 508 C 270 423, 530 604, 830 399 C 1070 234, 1290 229, 1640 319" stroke="url(#homeHeroWaveStroke)" stroke-width="1.15" />
+            <path d="M-40 532 C 275 447, 535 626, 835 421 C 1075 256, 1295 251, 1640 341" stroke="url(#homeHeroWaveStroke)" stroke-width="0.95" />
+            <path d="M-40 556 C 280 471, 540 648, 840 443 C 1080 278, 1300 273, 1640 363" stroke="url(#homeHeroWaveStroke)" stroke-width="0.8" />
+          </svg>
 
-          <!-- Catalog Capabilities Grid -->
-          <div class="home-hero-features-grid">
-            <a href="#/animes" class="home-hero-feature-card">
-              <div class="home-hero-feature-top">
-                <div class="home-hero-feature-icon" aria-hidden="true"><i class="bi bi-search"></i></div>
-                <h3 class="home-hero-feature-title">Пошук та фільтри</h3>
-              </div>
-              <p class="home-hero-feature-desc">Розумний пошук тайтлів і персоналій з фільтрацією за роками, форматами та статусом</p>
-            </a>
+          <div class="home-hero-layout">
+            <div class="home-hero-intro">
+              <div class="home-hero-brand-block">
+                <div class="home-hero-brand">
+                  <svg class="home-hero-logo-mark" width="52" height="52" aria-hidden="true"><use href="#voc-brand-mark"></use></svg>
+                  <div class="home-hero-brand-text">
+                    <span class="home-hero-wordmark"><span class="home-hero-voc">VOC</span><span class="home-hero-sep">-</span><span class="home-hero-all">ALL</span></span>
+                    <span class="home-hero-badge"><i class="bi bi-shield-check"></i> Центр Прийняття Рішень / CPR</span>
+                  </div>
+                </div>
 
-            <a href="#/releases" class="home-hero-feature-card">
-              <div class="home-hero-feature-top">
-                <div class="home-hero-feature-icon" aria-hidden="true"><i class="bi bi-collection-play"></i></div>
-                <h3 class="home-hero-feature-title">База релізів</h3>
+                <h1 class="home-hero-title">Каталоґ українського фандабу</h1>
+                <p class="home-hero-desc">Voice Over Catalog (VOC) — база про ВСІ (ALL) релізи українського озвучення та субтитрів.</p>
               </div>
-              <p class="home-hero-feature-desc">Облік дубляжів, багатоголосок і субтитрів із джерелами перегляду онлайн та торентами</p>
-            </a>
 
-            <a href="#/teams" class="home-hero-feature-card">
-              <div class="home-hero-feature-top">
-                <div class="home-hero-feature-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
-                <h3 class="home-hero-feature-title">Студії та автори</h3>
+              <div class="home-hero-stats-grid">
+                <a href="#/animes" class="home-hero-stat-card">
+                  <span class="home-hero-stat-value mono-num">${totalTitles.toLocaleString('uk-UA')}</span>
+                  <span class="home-hero-stat-label">Аніме</span>
+                </a>
+                <a href="#/releases" class="home-hero-stat-card">
+                  <span class="home-hero-stat-value mono-num">${totalReleases.toLocaleString('uk-UA')}</span>
+                  <span class="home-hero-stat-label">Релізів</span>
+                </a>
+                <a href="#/teams" class="home-hero-stat-card">
+                  <span class="home-hero-stat-value mono-num">${totalTeams.toLocaleString('uk-UA')}</span>
+                  <span class="home-hero-stat-label">Команд</span>
+                </a>
+                <a href="#/people" class="home-hero-stat-card">
+                  <span class="home-hero-stat-value mono-num">${totalPeople.toLocaleString('uk-UA')}</span>
+                  <span class="home-hero-stat-label">Людей</span>
+                </a>
               </div>
-              <p class="home-hero-feature-desc">Каталог українських фандаб-команд, акторів озвучення, перекладачів і звукорежисерів</p>
-            </a>
 
-            <a href="#/updates" class="home-hero-feature-card">
-              <div class="home-hero-feature-top">
-                <div class="home-hero-feature-icon" aria-hidden="true"><i class="bi bi-calendar3-event"></i></div>
-                <h3 class="home-hero-feature-title">Хронологія та події</h3>
+              <div class="home-hero-pills">
+                <button type="button" id="homeHeroSearchPill" class="home-hero-pill">
+                  <span class="home-hero-pill-dot" aria-hidden="true"></span>
+                  <span>Пошук та фільтри</span>
+                </button>
+                <a href="#/releases" class="home-hero-pill">
+                  <span class="home-hero-pill-dot" aria-hidden="true"></span>
+                  <span>Онлайн і торенти</span>
+                </a>
+                <a href="#/updates" class="home-hero-pill">
+                  <span class="home-hero-pill-dot" aria-hidden="true"></span>
+                  <span>Хронологія подій</span>
+                </a>
+                <a href="#/posters" class="home-hero-pill">
+                  <span class="home-hero-pill-dot" aria-hidden="true"></span>
+                  <span>Постери</span>
+                </a>
               </div>
-              <p class="home-hero-feature-desc">Стрічка свіжих оновлень, розклад прем'єр і фіналів та дати «У цей день в історії»</p>
-            </a>
+            </div>
+
+            <div class="home-hero-showcase">
+              ${topHeroTitles.length > 0 ? `
+                <div class="home-hero-panel">
+                  <div class="home-hero-panel-header">
+                    <div class="home-hero-panel-title-wrap">
+                      <span class="home-hero-panel-dot" aria-hidden="true"></span>
+                      <h2 class="home-hero-panel-title">Топ тайтлів за релізами</h2>
+                    </div>
+                    <a href="#/animes" class="home-hero-panel-tag">Усі тайтли</a>
+                  </div>
+                  <div class="home-hero-posters-grid">
+                    ${heroPostersHtml}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${topHeroTeams.length > 0 ? `
+                <div class="home-hero-panel">
+                  <div class="home-hero-panel-header">
+                    <div class="home-hero-panel-title-wrap">
+                      <span class="home-hero-panel-dot" aria-hidden="true"></span>
+                      <h2 class="home-hero-panel-title">Топ команд озвучення та субтитрів</h2>
+                    </div>
+                    <a href="#/teams" class="home-hero-panel-tag mono-num">${extraTeamsCount > 0 ? `+ ще ${extraTeamsCount} команд` : 'Усі команди'}</a>
+                  </div>
+                  <div class="home-hero-teams-grid">
+                    ${heroTeamsHtml}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
           </div>
         </section>
 
@@ -316,6 +457,14 @@ export async function renderHomeView(params, query, context = {}) {
 
     // Initialize Images Lazy Reveal
     initCardImagesReveal(app);
+
+    // Bind Hero Search Pill
+    const heroSearchPill = document.getElementById('homeHeroSearchPill');
+    if (heroSearchPill) {
+      heroSearchPill.addEventListener('click', () => {
+        document.getElementById('openSearchBtn')?.click();
+      });
+    }
 
     // Bind Month Events Calendar Button
     const openMonthBtn = document.getElementById('homeOpenMonthEventsBtn');

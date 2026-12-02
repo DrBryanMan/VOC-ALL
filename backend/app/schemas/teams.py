@@ -59,6 +59,17 @@ class TeamMemberBrief(BaseModel):
     is_current: bool = True
 
 
+class TeamCollaboratorBrief(BaseModel):
+    id: int
+    notion_id: UUID
+    name: str
+    real_name: Optional[str] = None
+    roles: List[str] = []
+    avatar: Optional[str] = None
+    works_count: int = 0
+    current_teams: List[str] = []
+
+
 class TeamRelationItem(BaseModel):
     id: Optional[int] = None
     parent_team_id: int
@@ -79,6 +90,7 @@ class TeamDetail(TeamListItem):
     status_stats: Dict[str, int] = {}
     releases: List[TeamReleaseBrief] = []
     members: List[TeamMemberBrief] = []
+    collaborators: List[TeamCollaboratorBrief] = []
     former_names: List[Dict[str, Any]] = []
     parent_relations: List[TeamRelationItem] = []
     child_relations: List[TeamRelationItem] = []

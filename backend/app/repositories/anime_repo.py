@@ -118,6 +118,7 @@ class AnimeRepository:
             "score_asc": "a.score_mal ASC NULLS LAST, a.id ASC",
             "year_desc": "a.year DESC NULLS LAST, a.id DESC",
             "year_asc": "a.year ASC NULLS LAST, a.id ASC",
+            "releases_desc": "releases_count DESC, a.score_mal DESC NULLS LAST, a.id DESC",
         }.get(sort_by, "a.created_time DESC, a.id DESC")
 
         count_sql = f"SELECT COUNT(*) AS total FROM anime_titles a {where_clause};"

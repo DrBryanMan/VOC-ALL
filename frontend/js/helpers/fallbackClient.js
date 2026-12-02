@@ -851,6 +851,12 @@ export const FallbackClient = {
     const sort_by = params.sort_by || 'created_desc';
     items.sort((a, b) => {
       switch (sort_by) {
+        case 'releases_desc': {
+          const rA = Number(a.releases_count || (a.releases || []).length || 0);
+          const rB = Number(b.releases_count || (b.releases || []).length || 0);
+          if (rB !== rA) return rB - rA;
+          return (b.score_mal || 0) - (a.score_mal || 0) || Number(b.id) - Number(a.id);
+        }
         case 'title_asc':
           return (a.title || '').localeCompare(b.title || '', 'uk');
         case 'title_desc':

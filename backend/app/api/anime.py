@@ -26,7 +26,7 @@ def list_anime_titles(
     has_releases: Optional[bool] = Query(None, description="Фільтр: тільки тайтли з наявними релізами"),
     sort_by: str = Query(
         "created_desc",
-        description="Сортування (updated_desc, created_desc, title_asc, score_desc, year_desc)",
+        description="Сортування (updated_desc, created_desc, title_asc, score_desc, year_desc, releases_desc)",
     ),
 ):
     items, total = AnimeRepository.get_titles(

@@ -316,6 +316,37 @@ class TeamRepository:
             cur.execute(members_sql, (team_id,))
             team["members"] = cur.fetchall()
 
+            # External collaborators (non-members who worked on this team's releases)
+            collaborators_sql = """
+                SELECT
+                    p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar,
+                    COUNT(DISTINCT arp.release_id) AS works_count,
+                    COALESCE(
+                        (SELECT array_agg(t2.name ORDER BY t2.name)
+                         FROM team_members tm2
+                         JOIN teams t2 ON t2.id = tm2.team_id
+                         WHERE tm2.person_id = p.id AND tm2.is_current IS TRUE),
+                        '{}'::text[]
+                    ) AS current_teams
+                FROM people p
+                JOIN anime_release_people arp ON arp.person_id = p.id
+                JOIN release_teams rt ON rt.release_id = arp.release_id
+                WHERE rt.team_id = %s
+                  AND (rt.is_collab IS FALSE OR rt.is_collab IS NULL)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM team_members tm
+                      WHERE tm.team_id = %s AND tm.person_id = p.id
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM anime_release_absorptions ara
+                      WHERE ara.child_release_id = arp.release_id
+                  )
+                GROUP BY p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar
+                ORDER BY works_count DESC, p.name ASC;
+            """
+            cur.execute(collaborators_sql, (team_id, team_id))
+            team["collaborators"] = cur.fetchall()
+
             # Team relations (Lineage: parent and child teams in a single optimized query)
             combined_rel_sql = """
                 SELECT tr.id, tr.parent_team_id, tr.child_team_id, tr.relation_type, tr.relation_date, tr.description,
