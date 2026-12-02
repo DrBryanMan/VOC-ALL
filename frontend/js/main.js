@@ -1,0 +1,240 @@
+/**
+ * Main Application Bootstrap
+ */
+
+import { Router } from './router.js';
+import { Api } from './api.js';
+import { initTheme } from './components/theme.js';
+import { initSearchModal } from './components/searchModal.js';
+import { isAdminAuthenticated, initAdminAuthModal, promptAdminLogin, clearAdminToken } from './components/adminAuth.js';
+import { renderHomeView } from './views/homeView.js';
+import { renderAnimeCatalogView } from './views/animeCatalogView.js';
+import { renderReleasesCatalogView } from './views/releasesCatalogView.js';
+import { renderTeamsCatalogView } from './views/teamsCatalogView.js';
+import { renderPeopleCatalogView } from './views/peopleCatalogView.js';
+import { renderAnimeDetailView } from './views/animeDetailView.js';
+import { renderReleaseDetailView } from './views/releaseDetailView.js';
+import { renderTeamDetailView } from './views/teamDetailView.js';
+import { renderPersonDetailView } from './views/personDetailView.js';
+import { renderUpdatesView } from './views/updatesView.js';
+import { renderPostersCatalogView } from './views/postersCatalogView.js';
+import { renderBookmarksView } from './views/bookmarksView.js';
+import { renderAdminView } from './views/adminView.js';
+import { initRandomModal } from './components/randomModal.js';
+import { initMonthEventsModal } from './components/monthEventsModal.js';
+import { initQuickActions } from './components/quickViewModal.js';
+import { initFallbackModal, openFallbackModal } from './components/fallbackModal.js';
+import { syncFallbackCache } from './helpers/fallbackClient.js';
+import { getBookmarksCount } from './helpers/bookmarksStore.js';
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize Theme, Global Search Modal, Admin Auth Modal, Feature Modals, and Fallback Modal
+  initTheme();
+  initSearchModal();
+  initAdminAuthModal(Api.adminLogin);
+  initRandomModal();
+  initMonthEventsModal();
+  initQuickActions();
+  initFallbackModal();
+
+  const footerFallbackBtn = document.getElementById('footerFallbackBtn');
+  if (footerFallbackBtn) {
+    footerFallbackBtn.addEventListener('click', () => openFallbackModal());
+  }
+
+  // Global modal scroll lock observer (locks background scroll when any dialog or mobile nav is open)
+  const syncModalScrollLock = () => {
+    const mobileNavDrawerEl = document.getElementById('mobileNavDrawer');
+    const isLocked = document.querySelector('dialog[open]') !== null
+      || (mobileNavDrawerEl && mobileNavDrawerEl.classList.contains('is-open'));
+    document.documentElement.classList.toggle('modal-open', isLocked);
+    document.body.classList.toggle('modal-open', isLocked);
+  };
+
+  const dialogObserver = new MutationObserver(syncModalScrollLock);
+  dialogObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+  window.addEventListener('close', syncModalScrollLock, true);
+
+  // Admin Route Handler with Authentication Guard
+  const handleAdminRoute = async (params, query) => {
+    if (isAdminAuthenticated()) {
+      try {
+        await Api.adminVerify();
+        renderAdminView(params, query);
+        return;
+      } catch (e) {
+        clearAdminToken();
+      }
+    }
+
+    const success = await promptAdminLogin();
+    if (success) {
+      renderAdminView(params, query);
+    } else {
+      window.location.hash = '#/';
+    }
+  };
+
+  // Initialize SPA Router
+  const router = new Router();
+
+  router
+    .addRoute('/', renderHomeView)
+    .addRoute('/animes', renderAnimeCatalogView)
+    .addRoute('/anime/:id', renderAnimeDetailView)
+    .addRoute('/releases', renderReleasesCatalogView)
+    .addRoute('/release/:id', renderReleaseDetailView)
+    .addRoute('/teams', renderTeamsCatalogView)
+    .addRoute('/team/:id', renderTeamDetailView)
+    .addRoute('/people', renderPeopleCatalogView)
+    .addRoute('/person/:id', renderPersonDetailView)
+    .addRoute('/people/:id', renderPersonDetailView)
+    .addRoute('/posters', renderPostersCatalogView)
+    .addRoute('/bookmarks', renderBookmarksView)
+    .addRoute('/updates', renderUpdatesView)
+    .addRoute('/admin', handleAdminRoute);
+
+  const syncBookmarksBadge = () => {
+    const badge = document.getElementById('navBookmarksBadge');
+    if (!badge) return;
+    const count = getBookmarksCount();
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.hidden = count === 0;
+  };
+  syncBookmarksBadge();
+  window.addEventListener('voc:bookmarks-changed', syncBookmarksBadge);
+
+
+  // Initialize Navbar and Mobile Admin Button
+  const handleAdminClick = async () => {
+    if (window.location.hash.startsWith('#/admin')) return;
+
+    if (isAdminAuthenticated()) {
+      try {
+        await Api.adminVerify();
+        window.location.hash = '#/admin';
+        return;
+      } catch (e) {
+        clearAdminToken();
+      }
+    }
+
+    const success = await promptAdminLogin();
+    if (success) {
+      window.location.hash = '#/admin';
+    }
+  };
+
+  const adminBtn = document.getElementById('adminBtn');
+  if (adminBtn) {
+    adminBtn.addEventListener('click', handleAdminClick);
+  }
+
+  const mobileAdminBtn = document.getElementById('mobileAdminBtn');
+  if (mobileAdminBtn) {
+    mobileAdminBtn.addEventListener('click', handleAdminClick);
+  }
+
+  // Initialize Dropdown click interactions
+  const catalogDropdown = document.getElementById('catalogNavDropdown');
+  const catalogDropdownBtn = document.getElementById('catalogDropdownBtn');
+  if (catalogDropdown && catalogDropdownBtn) {
+    catalogDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      catalogDropdown.classList.toggle('is-open');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!catalogDropdown.contains(e.target)) {
+        catalogDropdown.classList.remove('is-open');
+      }
+    });
+
+    catalogDropdown.querySelectorAll('.nav-dropdown-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        catalogDropdown.classList.remove('is-open');
+      });
+    });
+  }
+
+  // Initialize Mobile Navigation Drawer interactions
+  const mobileNavToggleBtn = document.getElementById('mobileNavToggleBtn');
+  const mobileNavCloseBtn = document.getElementById('mobileNavCloseBtn');
+  const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+  const mobileNavBackdrop = document.getElementById('mobileNavBackdrop');
+
+  const openMobileNav = () => {
+    if (mobileNavDrawer && mobileNavBackdrop) {
+      mobileNavDrawer.classList.add('is-open');
+      mobileNavBackdrop.classList.add('is-open');
+      mobileNavDrawer.setAttribute('aria-hidden', 'false');
+      mobileNavToggleBtn?.setAttribute('aria-expanded', 'true');
+      syncModalScrollLock();
+    }
+  };
+
+  const closeMobileNav = () => {
+    if (mobileNavDrawer && mobileNavBackdrop) {
+      mobileNavDrawer.classList.remove('is-open');
+      mobileNavBackdrop.classList.remove('is-open');
+      mobileNavDrawer.setAttribute('aria-hidden', 'true');
+      mobileNavToggleBtn?.setAttribute('aria-expanded', 'false');
+      syncModalScrollLock();
+    }
+  };
+
+  if (mobileNavToggleBtn) {
+    mobileNavToggleBtn.addEventListener('click', () => {
+      const isOpen = mobileNavDrawer?.classList.contains('is-open');
+      if (isOpen) {
+        closeMobileNav();
+      } else {
+        openMobileNav();
+      }
+    });
+  }
+
+  mobileNavCloseBtn?.addEventListener('click', closeMobileNav);
+  mobileNavBackdrop?.addEventListener('click', closeMobileNav);
+
+  mobileNavDrawer?.querySelectorAll('.mobile-nav-link').forEach((link) => {
+    link.addEventListener('click', closeMobileNav);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileNavDrawer?.classList.contains('is-open')) {
+      closeMobileNav();
+    }
+  });
+
+  // Normalize clean SSR share URLs (e.g. /anime/42 -> #/anime/42) when hash is absent
+  if (!window.location.hash && window.location.pathname && window.location.pathname !== '/') {
+    const cleanPath = window.location.pathname;
+    if (/^\/(anime|release|team|person|people|animes|releases|teams|posters|updates|bookmarks|admin)(\/|$)/.test(cleanPath)) {
+      window.location.hash = `#${cleanPath}${window.location.search || ''}`;
+    }
+  }
+
+  // Register Service Worker for offline shell caching & warm up fallback JSON cache
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  const scheduleFallbackCacheSync = () => {
+    const runSync = () => syncFallbackCache('all').catch(() => undefined);
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(runSync, { timeout: 4000 });
+    } else {
+      window.setTimeout(runSync, 2500);
+    }
+  };
+  if (document.readyState === 'complete') {
+    scheduleFallbackCacheSync();
+  } else {
+    window.addEventListener('load', scheduleFallbackCacheSync, { once: true });
+  }
+
+  // Resolve initial route
+  router.resolve();
+});
+

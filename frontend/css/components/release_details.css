@@ -1,0 +1,1695 @@
+/**
+ * Release Details Component Styles
+ */
+
+.details-container.release-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+
+.release-hero {
+  position: relative;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xlarge);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Background Cover Image with Gradient Mask */
+.release-hero-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.35;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+.release-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.release-hero-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 32px;
+  padding: 32px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Poster Column
+   ========================================================================== */
+
+.release-poster-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  width: 260px;
+}
+
+.release-poster-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-large);
+  overflow: hidden;
+  box-shadow: var(--shadow-modal);
+  border: 1px solid var(--border-control);
+  background: var(--bg-card-secondary);
+}
+
+.release-poster-wrapper.has-gallery {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .release-poster-wrapper {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+}
+
+@media (hover: hover) {
+  .release-poster-wrapper.has-gallery:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--accent-primary);
+  }
+}
+
+.release-poster-overlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.release-poster-badge {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  border-radius: var(--radius-small);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.release-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.release-poster-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: var(--text-tertiary);
+  background: var(--bg-control);
+}
+
+/* ==========================================================================
+   Hero Content Column
+   ========================================================================== */
+
+.release-hero-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.release-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.release-anime-pills-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.release-composite-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(135, 100, 184, 0.12);
+  color: #9b72cf;
+  border: 1px solid rgba(135, 100, 184, 0.25);
+  cursor: help;
+}
+
+.release-anime-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-medium);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  width: fit-content;
+  max-width: 100%;
+  backdrop-filter: blur(8px);
+}
+
+.release-anime-pill:hover {
+  /* color: var(--accent-primary); */
+  border-color: var(--accent-primary);
+  /* background: var(--bg-card-hover); */
+}
+
+.release-anime-pill i {
+  color: var(--accent-primary);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.release-anime-pill-episodes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-small);
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.release-anime-pill-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.release-anime-pill-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.release-anime-romaji {
+  opacity: 0.6;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.release-main-heading {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  line-height: 1.25;
+  margin: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Metadata Badges */
+.release-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.release-dates-row {
+  margin-top: -4px;
+  gap: 6px;
+  opacity: 0.72;
+}
+
+.release-dates-row .release-meta-badge {
+  background: transparent;
+  border-color: var(--border-subtle);
+  font-size: 11px;
+  padding: 3px 9px;
+  box-shadow: none;
+}
+
+.release-dates-row .release-meta-badge i {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.release-date-range-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.release-date-range-sep {
+  opacity: 0.45;
+  font-size: 10px;
+}
+
+.release-meta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-caption);
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-secondary);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-card);
+}
+
+.release-meta-badge i {
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+/* Status Badges with colored borders and accents */
+.release-meta-badge.status-completed {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-completed .release-status-icon,
+.release-meta-badge.status-completed i {
+  color: #4ade80;
+}
+
+.release-meta-badge.status-ongoing {
+  border-color: rgba(96, 165, 250, 0.45);
+  background: rgba(96, 165, 250, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-ongoing .release-status-icon,
+.release-meta-badge.status-ongoing i {
+  color: #60a5fa;
+}
+
+.release-meta-badge.status-planned {
+  border-color: rgba(45, 212, 191, 0.45);
+  background: rgba(45, 212, 191, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-planned .release-status-icon,
+.release-meta-badge.status-planned i {
+  color: #2dd4bf;
+}
+
+.release-meta-badge.status-postponed {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-postponed .release-status-icon,
+.release-meta-badge.status-postponed i {
+  color: #fbbf24;
+}
+
+.release-meta-badge.status-dropped {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-dropped .release-status-icon,
+.release-meta-badge.status-dropped i {
+  color: #f87171;
+}
+
+.release-meta-badge.is-pseudo-dropped {
+  border-style: dashed;
+}
+
+.release-meta-badge.status-lost {
+  border-color: rgba(156, 163, 175, 0.45);
+  background: rgba(156, 163, 175, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-lost .release-status-icon,
+.release-meta-badge.status-lost i {
+  color: #9ca3af;
+}
+
+.release-meta-badge.status-review {
+  border-color: rgba(192, 132, 252, 0.45);
+  background: rgba(192, 132, 252, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-review .release-status-icon,
+.release-meta-badge.status-review i {
+  color: #c084fc;
+}
+
+.release-meta-badge.status-subtitled {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--text-primary);
+}
+.release-meta-badge.status-subtitled .release-status-icon,
+.release-meta-badge.status-subtitled i {
+  color: #10b981;
+}
+
+[data-theme="light"] .release-anime-pill {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* Light theme adaptations */
+[data-theme="light"] .release-meta-badge.status-completed {
+  border-color: rgba(16, 124, 16, 0.45);
+  background: rgba(16, 124, 16, 0.08);
+}
+[data-theme="light"] .release-meta-badge.status-completed .release-status-icon,
+[data-theme="light"] .release-meta-badge.status-completed i {
+  color: #107c10;
+}
+
+[data-theme="light"] .release-meta-badge.status-ongoing {
+  border-color: rgba(0, 120, 212, 0.45);
+  background: rgba(0, 120, 212, 0.08);
+}
+[data-theme="light"] .release-meta-badge.status-ongoing .release-status-icon,
+[data-theme="light"] .release-meta-badge.status-ongoing i {
+  color: #0078d4;
+}
+
+[data-theme="light"] .release-meta-badge.status-planned {
+  border-color: rgba(0, 130, 114, 0.45);
+  background: rgba(0, 130, 114, 0.08);
+}
+[data-theme="light"] .release-meta-badge.status-planned .release-status-icon,
+[data-theme="light"] .release-meta-badge.status-planned i {
+  color: #008272;
+}
+
+[data-theme="light"] .release-meta-badge.status-postponed {
+  border-color: rgba(183, 138, 0, 0.45);
+  background: rgba(183, 138, 0, 0.08);
+}
+[data-theme="light"] .release-meta-badge.status-postponed .release-status-icon,
+[data-theme="light"] .release-meta-badge.status-postponed i {
+  color: #b78a00;
+}
+
+[data-theme="light"] .release-meta-badge.status-dropped {
+  border-color: rgba(209, 52, 56, 0.45);
+  background: rgba(209, 52, 56, 0.08);
+}
+[data-theme="light"] .release-meta-badge.status-dropped .release-status-icon,
+[data-theme="light"] .release-meta-badge.status-dropped i {
+  color: #d13438;
+}
+
+/* ==========================================================================
+   Teams Section
+   ========================================================================== */
+
+.release-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.release-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.release-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  line-height: 1.3;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.release-section-title i {
+  color: var(--accent-primary);
+}
+
+.release-teams-split-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.release-teams-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.release-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.release-team-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-card);
+}
+
+.release-team-card:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-modal);
+}
+
+.release-team-card-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  flex-shrink: 0;
+}
+
+.release-team-card-logo-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-circle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-control);
+  color: var(--text-tertiary);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.release-team-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.release-team-card-name {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.release-team-collab-badge {
+  font-size: 11px;
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Participants (Cast & Crew) Subgroups & Badges
+   ========================================================================== */
+
+.release-participants-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.release-role-subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.release-role-subgroup-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.release-role-subgroup-title i {
+  color: var(--accent-primary);
+  font-size: 14px;
+}
+
+.release-person-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.release-person-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.release-person-role.role-voice {
+  color: #0078d4;
+}
+
+.release-person-role.role-voice i {
+  color: #0078d4;
+}
+
+[data-theme="dark"] .release-person-role.role-voice {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .release-person-role.role-voice i {
+  color: #60a5fa;
+}
+
+.release-person-role.role-translate {
+  color: #d97706;
+}
+
+.release-person-role.role-translate i {
+  color: #d97706;
+}
+
+[data-theme="dark"] .release-person-role.role-translate {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .release-person-role.role-translate i {
+  color: #fbbf24;
+}
+
+.release-person-role.role-other {
+  color: #8b5cf6;
+}
+
+[data-theme="dark"] .release-person-role.role-other {
+  color: #a78bfa;
+}
+
+.release-person-role.role-sound {
+  color: #0284c7;
+}
+
+[data-theme="dark"] .release-person-role.role-sound {
+  color: #38bdf8;
+}
+
+.release-person-role.role-timer {
+  color: #059669;
+}
+
+[data-theme="dark"] .release-person-role.role-timer {
+  color: #34d399;
+}
+
+.release-person-role.role-editor {
+  color: #ca8a04;
+}
+
+[data-theme="dark"] .release-person-role.role-editor {
+  color: #facc15;
+}
+
+.release-person-role.role-video {
+  color: #ea580c;
+}
+
+[data-theme="dark"] .release-person-role.role-video {
+  color: #fb923c;
+}
+
+.release-person-role.role-vocal {
+  color: #9333ea;
+}
+
+[data-theme="dark"] .release-person-role.role-vocal {
+  color: #c084fc;
+}
+
+.release-person-role.role-curator {
+  color: #e11d48;
+}
+
+[data-theme="dark"] .release-person-role.role-curator {
+  color: #f43f5e;
+}
+
+.release-person-role.role-scanlate {
+  color: #db2777;
+}
+
+[data-theme="dark"] .release-person-role.role-scanlate {
+  color: #f472b6;
+}
+
+.release-person-team-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-primary);
+  background: var(--accent-bg-subtle);
+  border: 1px solid var(--accent-border);
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.release-person-team-badge i {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.release-person-team-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.release-person-team-badge.is-guest {
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+[data-theme="dark"] .release-person-team-badge.is-guest {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.16);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+/* ==========================================================================
+   Release Dates & History Section
+   ========================================================================== */
+
+.release-dates-modal {
+  max-width: 600px;
+  overflow: hidden;
+}
+
+.release-dates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.release-date-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+  transition: all var(--transition-fast);
+}
+
+.release-date-card:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.release-date-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-medium);
+  background: var(--accent-bg-subtle);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.release-date-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.release-date-card-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.release-date-card-value {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Watch & Downloads Two-Columns Grid
+   ========================================================================== */
+
+.release-two-columns-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.release-two-columns-grid.single-column {
+  grid-template-columns: 1fr;
+}
+
+.release-panel-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.release-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.release-panel-title i {
+  color: var(--accent-primary);
+  font-size: 16px;
+}
+
+/* Watch Sources Grid */
+.release-watch-sources-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.release-watch-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-medium);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.release-watch-link-btn:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.release-watch-link-btn i {
+  font-size: 16px;
+  color: var(--accent-primary);
+}
+
+.release-external-icon {
+  font-size: 11px;
+  margin-left: 2px;
+  opacity: 0.6;
+}
+
+/* Hero Watch Sources (were_watch) */
+.release-watch-sources-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.release-watch-sources-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  margin-right: 4px;
+}
+
+.notion-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-small);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  user-select: none;
+  transition: transform var(--transition-fast);
+  backdrop-filter: blur(8px);
+}
+
+.notion-source-badge.color-blue {
+  background: rgba(35, 131, 226, 0.15);
+  border-color: rgba(35, 131, 226, 0.35);
+  color: #5ba2f4;
+}
+.notion-source-badge.color-green {
+  background: rgba(15, 123, 108, 0.18);
+  border-color: rgba(15, 123, 108, 0.35);
+  color: #4dab9a;
+}
+.notion-source-badge.color-yellow {
+  background: rgba(217, 115, 13, 0.18);
+  border-color: rgba(217, 115, 13, 0.35);
+  color: #dfab01;
+}
+.notion-source-badge.color-purple {
+  background: rgba(155, 89, 182, 0.18);
+  border-color: rgba(155, 89, 182, 0.35);
+  color: #bb86fc;
+}
+.notion-source-badge.color-pink {
+  background: rgba(233, 30, 99, 0.18);
+  border-color: rgba(233, 30, 99, 0.35);
+  color: #ff6b8b;
+}
+.notion-source-badge.color-gray {
+  background: rgba(145, 145, 145, 0.15);
+  border-color: rgba(145, 145, 145, 0.25);
+  color: #a3a3a3;
+}
+.notion-source-badge.color-red {
+  background: rgba(224, 62, 62, 0.16);
+  border-color: rgba(224, 62, 62, 0.35);
+  color: #ff7369;
+}
+
+[data-theme="light"] .notion-source-badge.color-blue {
+  background: rgba(13, 110, 253, 0.1);
+  color: #0d6efd;
+}
+[data-theme="light"] .notion-source-badge.color-green {
+  background: rgba(15, 123, 108, 0.1);
+  color: #0f7b6c;
+}
+[data-theme="light"] .notion-source-badge.color-yellow {
+  background: rgba(217, 115, 13, 0.1);
+  color: #b78103;
+}
+[data-theme="light"] .notion-source-badge.color-purple {
+  background: rgba(155, 89, 182, 0.1);
+  color: #7b2cbf;
+}
+[data-theme="light"] .notion-source-badge.color-pink {
+  background: rgba(233, 30, 99, 0.1);
+  color: #d81b60;
+}
+[data-theme="light"] .notion-source-badge.color-gray {
+  background: rgba(100, 100, 100, 0.08);
+  color: #555555;
+}
+[data-theme="light"] .notion-source-badge.color-red {
+  background: rgba(224, 62, 62, 0.1);
+  color: #dc3545;
+}
+
+/* Torrents List */
+.release-torrents-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.release-torrent-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 12px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+
+.release-torrent-item:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.release-torrent-name {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tracker Brand Styling */
+.release-torrent-item.tracker-toloka {
+  border-color: rgba(46, 204, 113, 0.32);
+}
+.release-torrent-item.tracker-toloka:hover {
+  border-color: #2ecc71;
+  background: rgba(46, 204, 113, 0.08);
+}
+
+.release-torrent-item.tracker-utopia {
+  border-color: rgba(155, 89, 182, 0.32);
+}
+.release-torrent-item.tracker-utopia:hover {
+  border-color: #9b59b6;
+  background: rgba(155, 89, 182, 0.08);
+}
+
+/* Torrent Status: Archive */
+.release-torrent-item.status-archive {
+  border-color: var(--border-control);
+  background: rgba(100, 100, 100, 0.06);
+  opacity: 0.8;
+}
+.release-torrent-item.status-archive:hover {
+  border-color: var(--text-tertiary);
+  opacity: 1;
+}
+
+/* Torrent Status: Deleted */
+.release-torrent-item.status-deleted {
+  border-color: rgba(220, 53, 69, 0.35);
+  background: rgba(220, 53, 69, 0.06);
+  opacity: 0.75;
+}
+.release-torrent-item.status-deleted:hover {
+  border-color: #dc3545;
+  background: rgba(220, 53, 69, 0.12);
+  opacity: 0.95;
+}
+.release-torrent-item.status-deleted .release-torrent-name {
+  text-decoration: line-through;
+  color: #ff7369;
+}
+
+/* Status Pill in Torrent Row */
+.torrent-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+.torrent-status-pill.archive {
+  background: rgba(145, 145, 145, 0.2);
+  color: #b0b0b0;
+}
+.torrent-status-pill.deleted {
+  background: rgba(224, 62, 62, 0.22);
+  color: #ff7369;
+}
+
+/* Tracker Tag: clean text badge without icons */
+.torrent-tracker-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+}
+.torrent-tracker-tag.toloka {
+  background: rgba(46, 204, 113, 0.15);
+  color: #2ecc71;
+}
+.torrent-tracker-tag.utopia {
+  background: rgba(155, 89, 182, 0.15);
+  color: #bb86fc;
+}
+
+/* External Direct Links (FEX, Website) */
+.release-external-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.release-external-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-medium);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.release-external-btn:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .release-hero-body {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px 16px;
+    gap: 20px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .release-poster-box {
+    width: 220px;
+    max-width: 100%;
+  }
+
+  .release-hero-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .release-badges-row {
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .release-connected-hero-row {
+    align-items: center;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .release-connected-hero-item {
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .release-connected-hero-pill {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .release-connected-hero-title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .release-anime-pill {
+    margin: 0 auto;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .release-main-heading {
+    font-size: clamp(18px, 4.5vw, 22px);
+  }
+
+  .release-two-columns-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .release-teams-split-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .release-teams-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .release-related-hero-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .release-hero-body {
+    padding: 18px 12px;
+    gap: 16px;
+  }
+
+  .release-poster-box {
+    width: 180px;
+  }
+
+  .release-panel-box {
+    padding: 16px;
+  }
+
+  .release-meta-badge {
+    padding: 5px 10px;
+    font-size: 11px;
+    max-width: 100%;
+  }
+
+  .release-meta-badge span {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* ==========================================================================
+   Connected Releases Link in Hero (Subtitles <-> Dubbed)
+   ========================================================================== */
+
+.release-connected-hero-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.release-connected-hero-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.release-connected-hero-label {
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.release-connected-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-large);
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-control);
+  transition: all var(--transition-fast);
+}
+
+.release-connected-hero-pill:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.release-connected-hero-title {
+  color: var(--accent-primary);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.release-connected-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  padding: 1.5px 8px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-secondary);
+  color: var(--text-secondary);
+}
+
+.release-connected-hero-status .release-status-icon {
+  display: inline-flex;
+  font-size: 11px;
+}
+
+.release-connected-hero-ep {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Badges for Sub / Dub Sources in Hero Badges Row */
+.release-meta-badge.sub-source-badge {
+  border-color: rgba(187, 134, 252, 0.4);
+  background: rgba(187, 134, 252, 0.1);
+  color: #c996ff;
+}
+
+.release-meta-badge.sub-source-badge i {
+  color: #bb86fc;
+}
+
+.release-meta-badge.sub-translator-badge {
+  border-color: rgba(52, 152, 219, 0.4);
+  background: rgba(52, 152, 219, 0.1);
+  color: #6bb9f0;
+}
+
+.release-meta-badge.sub-translator-badge i {
+  color: #3498db;
+}
+
+.release-meta-badge.dub-source-badge {
+  border-color: rgba(46, 204, 113, 0.4);
+  background: rgba(46, 204, 113, 0.1);
+  color: #58d68d;
+}
+
+.release-meta-badge.dub-source-badge i {
+  color: #2ecc71;
+}
+
+/* ==========================================================================
+   Restored By Banner (when release was absorbed/superseded)
+   ========================================================================== */
+
+.release-restored-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(0, 120, 212, 0.08);
+  border: 1px solid rgba(0, 120, 212, 0.35);
+  border-radius: var(--radius-medium);
+  color: var(--text-primary);
+  font-size: 13px;
+  box-shadow: var(--shadow-control);
+}
+
+[data-theme="dark"] .release-restored-banner {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.release-restored-banner-icon {
+  font-size: 18px;
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.release-restored-banner-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.release-restored-banner-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.release-restored-banner-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.release-restored-banner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-large);
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.release-restored-banner-pill:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.release-restored-pill-title {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   Release Versioning Styles
+   ========================================================================== */
+
+.release-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.release-version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-large);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-family);
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-primary);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  line-height: 1.2;
+}
+
+.release-version-badge span {
+  font-family: inherit;
+}
+
+.release-version-badge i {
+  font-size: 11px;
+}
+
+.release-version-badge-secondary {
+  background: var(--bg-control);
+  color: var(--text-tertiary);
+  border-color: var(--border-control);
+}
+
+
+/* ==========================================================================
+   Related Releases in Hero Section
+   ========================================================================== */
+
+.release-related-hero-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.release-related-hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.release-related-hero-title {
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family);
+}
+
+.release-related-hero-title i {
+  color: var(--accent-primary);
+  font-size: 13px;
+}
+
+.release-related-hero-count {
+  font-family: var(--font-family-mono);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.release-related-hero-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.release-related-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+  text-decoration: none;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-control);
+  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.release-related-hero-card:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+}
+
+.release-related-card-poster {
+  width: 38px;
+  height: 54px;
+  aspect-ratio: 2 / 3;
+  flex-shrink: 0;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.release-related-card-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.release-related-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.release-related-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.release-related-type-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-small);
+  background: var(--accent-bg-subtle);
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-border);
+  line-height: 1.2;
+}
+
+.release-related-version-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-small);
+  background: rgba(255, 152, 0, 0.15);
+  color: #ff9800;
+  border: 1px solid rgba(255, 152, 0, 0.3);
+  line-height: 1.2;
+}
+
+.release-related-year-badge {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-family: var(--font-family-mono);
+  margin-left: auto;
+}
+
+.release-related-card-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-family);
+  line-height: 1.3;
+}
+
+.release-related-hero-card:hover .release-related-card-title {
+  color: var(--accent-primary);
+}
+
+.release-related-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.release-related-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.release-related-card-status .release-status-icon {
+  display: inline-flex;
+  font-size: 10px;
+}
+
+.release-related-card-ep {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-family);
+}
+
+.release-related-card-ep .mono-num {
+  font-family: var(--font-family-mono);
+  font-weight: 500;
+}

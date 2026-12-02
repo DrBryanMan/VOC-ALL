@@ -1,0 +1,1258 @@
+/**
+ * Fallback Client for VOC-ALL
+ * Provides in-memory query, search, filtering, and pagination
+ * over section-based JSON files when the backend API or PostgreSQL is unreachable.
+ */
+
+import {
+  SERVICE_DUB_TAGS,
+  VIRTUAL_DUB_FILTER_MULTI,
+  VIRTUAL_DUB_FILTER_SMALL,
+  VOICE_TYPES,
+  filterLegacyDubInfo,
+  getReleaseVoiceCount,
+  normalizeDubTag,
+} from './metaOptions.js';
+
+const FALLBACK_CACHE_NAME = 'voc-all-fallback-v1';
+
+const SECTIONS = {
+  releases: '/data/fallback/releases_fallback.json',
+  anime: '/data/fallback/anime_fallback.json',
+  teams: '/data/fallback/teams_fallback.json',
+  people: '/data/fallback/people_fallback.json',
+  posters: '/data/fallback/posters_fallback.json',
+  stats: '/data/fallback/stats_fallback.json',
+  search_index: '/data/fallback/search_index_fallback.json',
+};
+
+const cache = {};
+const inFlight = new Map();
+let isOffline = false;
+const listeners = new Set();
+
+export function isOfflineMode() {
+  return isOffline;
+}
+
+export function setOfflineMode(value) {
+  if (isOffline !== value) {
+    isOffline = value;
+    listeners.forEach((fn) => fn(isOffline));
+    updateOfflinePillUi();
+  }
+}
+
+export function onOfflineModeChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function updateOfflinePillUi() {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+  let pill = document.getElementById?.('offlineNoticePill');
+  if (isOffline) {
+    if (!pill) {
+      const navContainer = document.querySelector('.navbar-container') || document.querySelector('.nav-left');
+      if (navContainer) {
+        pill = document.createElement('div');
+        pill.id = 'offlineNoticePill';
+        pill.className = 'offline-notice-pill';
+        pill.title = 'Каталог працює в автономному режимі з локальних JSON файлів. Натисніть для перегляду деталей';
+        pill.innerHTML = `
+          <span class="offline-pulse-dot" aria-hidden="true"></span>
+          <i class="bi bi-database-slash"></i>
+          <span class="offline-notice-text">Офлайн (JSON)</span>
+          <button type="button" id="offlineReconnectBtn" class="offline-reconnect-btn" title="Перевірити з'єднання з сервером" aria-label="Перевірити з'єднання з сервером">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        `;
+        const navLeft = document.querySelector('.nav-left');
+        if (navLeft) {
+          navLeft.appendChild(pill);
+        } else {
+          navContainer.prepend(pill);
+        }
+
+        pill.addEventListener('click', async (e) => {
+          if (e.target.closest('#offlineReconnectBtn')) {
+            e.stopPropagation();
+            const btn = document.getElementById('offlineReconnectBtn');
+            const icon = btn?.querySelector('i');
+            if (btn) btn.disabled = true;
+            if (icon) icon.className = 'bi bi-arrow-repeat spin';
+            try {
+              const { Api } = await import('../api.js');
+              await Api.checkServerHealth();
+              const { showToast } = await import('./toast.js');
+              showToast('З\'єднання із сервером відновлено!', 'success');
+              window.dispatchEvent(new HashChangeEvent('hashchange'));
+            } catch {
+              const { showToast } = await import('./toast.js');
+              showToast('Сервер досі недоступний', 'warning');
+            } finally {
+              if (btn && btn.isConnected) btn.disabled = false;
+              if (icon && icon.isConnected) icon.className = 'bi bi-arrow-clockwise';
+            }
+            return;
+          }
+          const { openFallbackModal } = await import('../components/fallbackModal.js');
+          openFallbackModal();
+        });
+      }
+    }
+    if (pill) {
+      pill.style.display = 'inline-flex';
+    }
+  } else if (pill) {
+    pill.style.display = 'none';
+  }
+}
+
+async function readSectionFromCacheStorage(url) {
+  if (typeof caches === 'undefined') return null;
+  try {
+    const fallbackCache = await caches.open(FALLBACK_CACHE_NAME);
+    const cachedRes = await fallbackCache.match(url) || await caches.match(url);
+    if (cachedRes && cachedRes.ok) {
+      return await cachedRes.json();
+    }
+  } catch {
+    // Ignore CacheStorage errors (e.g. restricted storage contexts)
+  }
+  return null;
+}
+
+export async function getFallbackCacheStatus() {
+  const allSections = Object.keys(SECTIONS);
+  if (typeof caches === 'undefined') {
+    return { supported: false, cachedSections: [], count: 0, total: allSections.length };
+  }
+  try {
+    const fallbackCache = await caches.open(FALLBACK_CACHE_NAME);
+    const cachedSections = [];
+    for (const sec of allSections) {
+      const match = await fallbackCache.match(SECTIONS[sec]);
+      if (match && match.ok) {
+        cachedSections.push(sec);
+      }
+    }
+    return {
+      supported: true,
+      cachedSections,
+      count: cachedSections.length,
+      total: allSections.length,
+    };
+  } catch {
+    return { supported: false, cachedSections: [], count: 0, total: allSections.length };
+  }
+}
+
+export async function syncFallbackCache(sectionOrSections = 'all', { force = false } = {}) {
+  if (typeof caches === 'undefined') return { synced: [], skipped: [] };
+  if (typeof window !== 'undefined' && !window.location.protocol.startsWith('http')) {
+    return { synced: [], skipped: [] };
+  }
+  if (!force && isOffline) {
+    return { synced: [], skipped: [] };
+  }
+
+  let targets;
+  if (!sectionOrSections || sectionOrSections === 'all') {
+    targets = Object.keys(SECTIONS);
+  } else if (Array.isArray(sectionOrSections)) {
+    targets = sectionOrSections.filter((s) => Boolean(SECTIONS[s]));
+  } else if (SECTIONS[sectionOrSections]) {
+    targets = [sectionOrSections];
+  } else {
+    targets = Object.keys(SECTIONS);
+  }
+
+  if (force) {
+    for (const sec of targets) {
+      delete cache[sec];
+    }
+  }
+
+  const synced = [];
+  const skipped = [];
+
+  let fallbackCache;
+  try {
+    fallbackCache = await caches.open(FALLBACK_CACHE_NAME);
+  } catch {
+    return { synced, skipped };
+  }
+
+  for (const sec of targets) {
+    if (!force && isOffline) break;
+    const url = SECTIONS[sec];
+    try {
+      const cached = await fallbackCache.match(url);
+      if (!force && cached) {
+        const headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+        if (!headRes.ok) {
+          skipped.push(sec);
+          continue;
+        }
+        const remoteEtag = headRes.headers.get('etag');
+        const remoteModified = headRes.headers.get('last-modified');
+        const cachedEtag = cached.headers.get('etag');
+        const cachedModified = cached.headers.get('last-modified');
+        const sameEtag = Boolean(remoteEtag && cachedEtag && remoteEtag === cachedEtag);
+        const sameModified = Boolean(remoteModified && cachedModified && remoteModified === cachedModified);
+        if (sameEtag || sameModified) {
+          skipped.push(sec);
+          continue;
+        }
+      }
+
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (res.ok) {
+        await fallbackCache.put(url, res.clone());
+        synced.push(sec);
+      } else {
+        skipped.push(sec);
+      }
+    } catch {
+      // Server unreachable or offline — stop attempting remaining sections
+      break;
+    }
+  }
+
+  return { synced, skipped };
+}
+
+async function fetchSection(sectionName) {
+  if (cache[sectionName]) {
+    return cache[sectionName];
+  }
+  if (inFlight.has(sectionName)) {
+    return inFlight.get(sectionName);
+  }
+
+  const url = SECTIONS[sectionName];
+  if (!url) {
+    throw new Error(`Невідомий розділ фолбеку: ${sectionName}`);
+  }
+
+  const promise = (async () => {
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        if (typeof caches !== 'undefined') {
+          caches.open(FALLBACK_CACHE_NAME)
+            .then((c) => c.put(url, response.clone()))
+            .catch(() => undefined);
+        }
+        const data = await response.json();
+        cache[sectionName] = data;
+        setOfflineMode(true);
+        return data;
+      }
+
+      const cachedData = await readSectionFromCacheStorage(url);
+      if (cachedData) {
+        cache[sectionName] = cachedData;
+        setOfflineMode(true);
+        return cachedData;
+      }
+      throw new Error(`Не вдалося завантажити фолбек для розділу ${sectionName} (${response.status})`);
+    } catch (fetchErr) {
+      const cachedData = await readSectionFromCacheStorage(url);
+      if (cachedData) {
+        cache[sectionName] = cachedData;
+        setOfflineMode(true);
+        return cachedData;
+      }
+      throw fetchErr;
+    } finally {
+      inFlight.delete(sectionName);
+    }
+  })();
+
+  inFlight.set(sectionName, promise);
+  return promise;
+}
+
+function paginate(items, page = 1, limit = 20) {
+  const p = Math.max(1, parseInt(page, 10) || 1);
+  const l = Math.max(1, parseInt(limit, 10) || 20);
+  const total = items.length;
+  const total_pages = Math.ceil(total / l) || 1;
+  const offset = (p - 1) * l;
+  const sliced = items.slice(offset, offset + l);
+
+  return {
+    items: sliced,
+    meta: {
+      page: p,
+      limit: l,
+      total,
+      total_pages,
+      has_next: p < total_pages,
+      has_prev: p > 1,
+    },
+  };
+}
+
+export const FallbackClient = {
+  // Stats
+  async getStats() {
+    try {
+      const data = await fetchSection('stats');
+      return data.stats || {};
+    } catch {
+      return {
+        total_titles: 0,
+        titles_with_releases: 0,
+        total_releases: 0,
+        total_teams: 0,
+        total_people: 0,
+        active_teams: 0,
+        completed_releases: 0,
+      };
+    }
+  },
+
+  // Releases
+  async getReleasesList(params = {}) {
+    const data = await fetchSection('releases');
+    let items = data.items || [];
+
+    // Filter by search
+    if (params.search) {
+      const q = params.search.toLowerCase().trim();
+      items = items.filter((r) => {
+        const titleMatch = r.title && r.title.toLowerCase().includes(q);
+        const animeMatch = (r.anime_titles || []).some((a) => (a.title && a.title.toLowerCase().includes(q)) || (a.romaji && a.romaji.toLowerCase().includes(q)));
+        const teamMatch = (r.teams || []).some((t) => (t.name && t.name.toLowerCase().includes(q)) || (t.display_name && t.display_name.toLowerCase().includes(q)));
+        return titleMatch || animeMatch || teamMatch;
+      });
+    }
+
+    // Filter by status (supports comma-separated multi-values + pseudo 'Закинуто')
+    if (params.status) {
+      const statusSet = new Set(String(params.status).split(',').map((s) => s.trim()).filter(Boolean));
+      if (statusSet.size > 0) {
+        items = items.filter((r) => {
+          const isDropped = r.status === 'Призупинено' && Boolean(r.dropped_date);
+          if (statusSet.has('Закинуто') && isDropped) return true;
+          if (r.status === 'Призупинено' && !statusSet.has('Закинуто') && isDropped) return false;
+          return statusSet.has(r.status);
+        });
+      }
+    }
+
+    // Filter by dub_type (comma-separated dub_info overlap + virtual voice-count buckets)
+    if (params.dub_type) {
+      const dubSet = new Set(String(params.dub_type).split(',').map((d) => d.trim()).filter(Boolean));
+      if (dubSet.size > 0) {
+        items = items.filter((r) => {
+          const vc = getReleaseVoiceCount(r);
+          if (dubSet.has(VIRTUAL_DUB_FILTER_SMALL) && vc >= 1 && vc <= 4) return true;
+          if (dubSet.has(VIRTUAL_DUB_FILTER_MULTI) && vc >= 5) return true;
+          return (r.dub_info || []).some((tag) => dubSet.has(normalizeDubTag(tag)));
+        });
+      }
+    }
+
+    // Filter by has_torrents
+    if (params.has_torrents !== undefined && params.has_torrents !== null && params.has_torrents !== '') {
+      const reqTorrents = params.has_torrents === true || params.has_torrents === 'true' || params.has_torrents === '1';
+      items = items.filter((r) => {
+        const hasT = (r.torrents_count || (r.torrent_links || []).length || 0) > 0;
+        return reqTorrents ? hasT : !hasT;
+      });
+    }
+
+    // Filter by has_online
+    if (params.has_online !== undefined && params.has_online !== null && params.has_online !== '') {
+      const reqOnline = params.has_online === true || params.has_online === 'true' || params.has_online === '1';
+      items = items.filter((r) => {
+        const hasO = Boolean(
+          (r.fexlink && r.fexlink.trim()) ||
+          (r.sitelink && r.sitelink.trim()) ||
+          (Array.isArray(r.were_watch) && r.were_watch.length > 0)
+        );
+        return reqOnline ? hasO : !hasO;
+      });
+    }
+
+    // Filter by sub_filter
+    if (params.sub_filter === 'has_subs') {
+      items = items.filter((r) => {
+        const epSub = (r.episodes_sub || '').trim();
+        const subInfo = r.sub_info || [];
+        return epSub || (subInfo.length > 0 && subInfo[0] !== 'Відсутні') || (r.sub_releases && r.sub_releases.length > 0);
+      });
+    } else if (params.sub_filter === 'only_subs') {
+      const voiceTypes = new Set(VOICE_TYPES);
+      items = items.filter((r) => {
+        if (getReleaseVoiceCount(r) > 0) return false;
+        const dubInfo = r.dub_info || [];
+        const hasDub = dubInfo.some((d) => voiceTypes.has(normalizeDubTag(d)));
+        const hasLinkedRel = Boolean(r.dubbed_release_id || (r.sub_releases && r.sub_releases.length > 0));
+        return !hasDub && !hasLinkedRel && ((r.episodes_sub && r.episodes_sub.trim()) || (r.title && r.title.toLowerCase().includes('(суб)')));
+      });
+    }
+
+    // Filter by composite
+    if (params.is_composite === 'true' || params.is_composite === true || params.is_composite === '1') {
+      items = items.filter((r) => (r.anime_titles || []).length > 1);
+    }
+
+    // Filter by team_id
+    if (params.team_id) {
+      const tid = Number(params.team_id);
+      items = items.filter((r) => (r.teams || []).some((t) => t.id === tid));
+    }
+
+    // Filter by title_id
+    if (params.title_id) {
+      const aid = Number(params.title_id);
+      items = items.filter((r) => (r.anime_titles || []).some((a) => a.id === aid));
+    }
+
+    // Filter by person_id
+    if (params.person_id) {
+      const pid = Number(params.person_id);
+      items = items.filter((r) => (r.people || []).some((p) => p.person_id === pid));
+    }
+
+    // Sorting
+    const sort_by = params.sort_by || 'updated_desc';
+    items.sort((a, b) => {
+      switch (sort_by) {
+        case 'title_asc':
+          return (a.title || '').localeCompare(b.title || '', 'uk');
+        case 'title_desc':
+          return (b.title || '').localeCompare(a.title || '', 'uk');
+        case 'created_desc':
+          return (b.created_time || '').localeCompare(a.created_time || '');
+        case 'created_asc':
+          return (a.created_time || '').localeCompare(b.created_time || '');
+        case 'torrents_desc':
+          return (b.torrents_count || 0) - (a.torrents_count || 0);
+        case 'episodes_desc':
+          return (b.episodes_last_update || '').localeCompare(a.episodes_last_update || '');
+        case 'updated_asc':
+          return (a.last_edited || a.created_time || '').localeCompare(b.last_edited || b.created_time || '');
+        case 'updated_desc':
+        default:
+          return (b.last_edited || b.created_time || '').localeCompare(a.last_edited || a.created_time || '');
+      }
+    });
+
+    return paginate(items, params.page, params.limit);
+  },
+
+  async getReleasesFilters() {
+    const data = await fetchSection('releases');
+    const items = data.items || [];
+    const statuses = new Set();
+    const dubCounts = new Map();
+    const teamCounts = new Map();
+    let hasSmall = false;
+    let hasMulti = false;
+
+    for (const r of items) {
+      if (r.status) statuses.add(r.status);
+      const vc = getReleaseVoiceCount(r);
+      if (vc >= 1 && vc <= 4) hasSmall = true;
+      else if (vc >= 5) hasMulti = true;
+      for (const tag of filterLegacyDubInfo(r.dub_info || [])) {
+        if (tag && !SERVICE_DUB_TAGS.includes(tag)) {
+          dubCounts.set(tag, (dubCounts.get(tag) || 0) + 1);
+        }
+      }
+      for (const t of (r.teams || [])) {
+        if (t && t.id) {
+          const prev = teamCounts.get(t.id) || { id: t.id, name: t.display_name || t.name, count: 0 };
+          prev.count += 1;
+          teamCounts.set(t.id, prev);
+        }
+      }
+    }
+
+    const virtualDubs = [];
+    if (hasSmall) virtualDubs.push(VIRTUAL_DUB_FILTER_SMALL);
+    if (hasMulti) virtualDubs.push(VIRTUAL_DUB_FILTER_MULTI);
+    const regularDubs = Array.from(dubCounts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'uk'))
+      .map(([tag]) => tag);
+
+    return {
+      statuses: Array.from(statuses).sort((a, b) => a.localeCompare(b, 'uk')),
+      dub_types: [...virtualDubs, ...regularDubs],
+      teams: Array.from(teamCounts.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'uk')).map(({ id, name }) => ({ id, name })),
+    };
+  },
+
+  async getReleaseDetail(idOrNotionId) {
+    const data = await fetchSection('releases');
+    const items = data.items || [];
+    const item = items.find((r) => String(r.id) === String(idOrNotionId) || String(r.notion_id) === String(idOrNotionId));
+    if (!item) throw new Error('Реліз не знайдено');
+    return item;
+  },
+
+  async getRecentUpdates(limit = 30) {
+    try {
+      const statsData = await fetchSection('stats');
+      if (statsData.recent_updates && statsData.recent_updates.length > 0) {
+        return statsData.recent_updates.slice(0, limit);
+      }
+    } catch {}
+    const relData = await fetchSection('releases');
+    const items = [...(relData.items || [])];
+    items.sort((a, b) => (b.episodes_last_update || b.last_edited || '').localeCompare(a.episodes_last_update || a.last_edited || ''));
+    return items.slice(0, limit);
+  },
+
+  async getReleasesTimeline() {
+    try {
+      const statsData = await fetchSection('stats');
+      if (statsData.timeline) return statsData.timeline;
+    } catch {}
+    return [];
+  },
+
+  async getRandomRelease() {
+    const data = await fetchSection('releases');
+    const items = data.items || [];
+    if (!items.length) throw new Error('Немає релізів');
+    const idx = Math.floor(Math.random() * items.length);
+    return items[idx];
+  },
+
+  async getLatestAddedReleases(limit = 8) {
+    try {
+      const statsData = await fetchSection('stats');
+      if (statsData.latest_releases) return statsData.latest_releases.slice(0, limit);
+    } catch {}
+    const relData = await fetchSection('releases');
+    const items = [...(relData.items || [])];
+    items.sort((a, b) => (b.created_time || '').localeCompare(a.created_time || ''));
+    return items.slice(0, limit);
+  },
+
+  // Anime
+  async getAnimeList(params = {}) {
+    const data = await fetchSection('anime');
+    let items = data.items || [];
+
+    if (params.search) {
+      const q = params.search.toLowerCase().trim();
+      items = items.filter((a) => {
+        const titleMatch = a.title && a.title.toLowerCase().includes(q);
+        const romajiMatch = a.romaji && a.romaji.toLowerCase().includes(q);
+        const synMatch = (a.synonyms || []).some((s) => s.toLowerCase().includes(q));
+        return titleMatch || romajiMatch || synMatch;
+      });
+    }
+
+    if (params.year) {
+      const yrSet = new Set(String(params.year).split(',').map((y) => y.trim()).filter(Boolean));
+      items = items.filter((a) => yrSet.has(String(a.year)));
+    }
+    if (params.year_from) {
+      const yFrom = Number(params.year_from);
+      if (Number.isFinite(yFrom)) {
+        items = items.filter((a) => {
+          const y = parseInt(a.year, 10);
+          return !isNaN(y) && y >= yFrom;
+        });
+      }
+    }
+    if (params.year_to) {
+      const yTo = Number(params.year_to);
+      if (Number.isFinite(yTo)) {
+        items = items.filter((a) => {
+          const y = parseInt(a.year, 10);
+          return !isNaN(y) && y <= yTo;
+        });
+      }
+    }
+    if (params.format) {
+      const fmtSet = new Set(String(params.format).split(',').map((f) => f.trim()).filter(Boolean));
+      if (fmtSet.size > 0) {
+        items = items.filter((a) => fmtSet.has(a.format));
+      }
+    }
+    if (params.status) {
+      const statusSet = new Set(String(params.status).split(',').map((s) => s.trim()).filter(Boolean));
+      if (statusSet.size > 0) {
+        items = items.filter((a) => statusSet.has(a.status));
+      }
+    }
+    if (params.genre) {
+      const reqGenres = String(params.genre).split(',').map((g) => g.trim().toLowerCase()).filter(Boolean);
+      if (reqGenres.length > 0) {
+        items = items.filter((a) => {
+          const list = Array.isArray(a.genres_list)
+            ? a.genres_list
+            : String(a.genre || '').split(',').map((g) => g.trim().toLowerCase()).filter(Boolean);
+          return reqGenres.every((g) => list.includes(g));
+        });
+      }
+    }
+    if (params.team_id) {
+      const tid = Number(params.team_id);
+      let relItems = [];
+      try {
+        const relData = await fetchSection('releases');
+        relItems = relData.items || [];
+      } catch {}
+      const allowedTitleIds = new Set();
+      for (const r of relItems) {
+        if ((r.teams || []).some((t) => t.id === tid)) {
+          for (const at of (r.anime_titles || [])) {
+            allowedTitleIds.add(at.id);
+          }
+        }
+      }
+      items = items.filter((a) => allowedTitleIds.has(a.id));
+    }
+    if (params.has_releases !== undefined && params.has_releases !== null && params.has_releases !== '') {
+      const reqHas = params.has_releases === true || params.has_releases === 'true' || params.has_releases === '1';
+      items = items.filter((a) => {
+        const count = Number(a.releases_count || 0) || (Array.isArray(a.releases) ? a.releases.length : 0);
+        return reqHas ? count > 0 : count === 0;
+      });
+    }
+
+    const sort_by = params.sort_by || 'created_desc';
+    items.sort((a, b) => {
+      switch (sort_by) {
+        case 'title_asc':
+          return (a.title || '').localeCompare(b.title || '', 'uk');
+        case 'title_desc':
+          return (b.title || '').localeCompare(a.title || '', 'uk');
+        case 'score_desc':
+          return (b.score_hikka || b.score_mal || 0) - (a.score_hikka || a.score_mal || 0);
+        case 'score_asc':
+          return (a.score_hikka || a.score_mal || 0) - (b.score_hikka || b.score_mal || 0);
+        case 'year_desc':
+          return String(b.year || '').localeCompare(String(a.year || ''));
+        case 'year_asc':
+          return String(a.year || '').localeCompare(String(b.year || ''));
+        case 'updated_desc':
+        case 'last_edited_desc':
+          return (b.last_edited || b.created_time || '').localeCompare(a.last_edited || a.created_time || '');
+        case 'updated_asc':
+          return (a.last_edited || a.created_time || '').localeCompare(b.last_edited || b.created_time || '');
+        case 'created_asc':
+          return (a.created_time || '').localeCompare(b.created_time || '');
+        case 'created_desc':
+        default:
+          return (b.created_time || '').localeCompare(a.created_time || '');
+      }
+    });
+
+    return paginate(items, params.page, params.limit);
+  },
+
+  async getTitlesWithReleasesCount() {
+    try {
+      const data = await fetchSection('anime');
+      const items = data.items || [];
+      const count = items.filter((a) => (Number(a.releases_count || 0) > 0) || (Array.isArray(a.releases) && a.releases.length > 0)).length;
+      return { count, titles_with_releases: count, total: count };
+    } catch {
+      return { count: 0, titles_with_releases: 0, total: 0 };
+    }
+  },
+
+  async getAnimeDetail(idOrNotionId) {
+    const data = await fetchSection('anime');
+    const items = data.items || [];
+    const item = items.find((a) => String(a.id) === String(idOrNotionId) || String(a.notion_id) === String(idOrNotionId));
+    if (!item) throw new Error('Аніме-тайтл не знайдено');
+    return item;
+  },
+
+  async getAnimeFilters() {
+    const data = await fetchSection('anime');
+    const rawFacets = data.facets || {};
+    const genres = (rawFacets.genres || [])
+      .map((g) => (typeof g === 'string' ? g : g?.name))
+      .filter(Boolean);
+    let teams = rawFacets.teams;
+    if (!Array.isArray(teams)) {
+      try {
+        const teamsData = await fetchSection('teams');
+        teams = (teamsData.items || []).map((t) => ({ id: t.id, name: t.name }));
+      } catch {
+        teams = [];
+      }
+    }
+    return {
+      years: rawFacets.years || [],
+      formats: rawFacets.formats || [],
+      statuses: rawFacets.statuses || [],
+      genres,
+      teams,
+    };
+  },
+
+  async getRandomAnime() {
+    const data = await fetchSection('anime');
+    const items = data.items || [];
+    if (!items.length) throw new Error('Немає аніме');
+    const idx = Math.floor(Math.random() * items.length);
+    return items[idx];
+  },
+
+  async getLatestAddedAnime(limit = 8) {
+    try {
+      const statsData = await fetchSection('stats');
+      if (statsData.latest_anime) return statsData.latest_anime.slice(0, limit);
+    } catch {}
+    const animeData = await fetchSection('anime');
+    const items = [...(animeData.items || [])];
+    items.sort((a, b) => (b.created_time || '').localeCompare(a.created_time || ''));
+    return items.slice(0, limit);
+  },
+
+  // Teams
+  async getTeamsList(params = {}) {
+    const data = await fetchSection('teams');
+    let items = data.items || [];
+
+    if (params.search) {
+      const q = params.search.toLowerCase().trim();
+      items = items.filter((t) => {
+        const nameMatch = t.name && t.name.toLowerCase().includes(q);
+        const altMatch = (t.altname || []).some((a) => a.toLowerCase().includes(q));
+        const fnMatch = (t.former_names || []).some((f) => f.name && f.name.toLowerCase().includes(q));
+        return nameMatch || altMatch || fnMatch;
+      });
+    }
+
+    if (params.status) {
+      items = items.filter((t) => t.status === params.status);
+    }
+    if (params.type_team) {
+      items = items.filter((t) => (t.type_team || []).includes(params.type_team));
+    }
+
+    const sort_by = params.sort_by || 'releases_desc';
+    items.sort((a, b) => {
+      switch (sort_by) {
+        case 'name_asc':
+          return (a.name || '').localeCompare(b.name || '', 'uk');
+        case 'founded_desc':
+          return (b.founded || '').localeCompare(a.founded || '');
+        case 'created_desc':
+          return (b.created_time || '').localeCompare(a.created_time || '');
+        case 'releases_desc':
+        default:
+          return (b.releases_count || 0) - (a.releases_count || 0);
+      }
+    });
+
+    return paginate(items, params.page, params.limit);
+  },
+
+  async getTeamDetail(idOrNotionId) {
+    const data = await fetchSection('teams');
+    const items = data.items || [];
+    const item = items.find((t) => String(t.id) === String(idOrNotionId) || String(t.notion_id) === String(idOrNotionId));
+    if (!item) throw new Error('Команду не знайдено');
+    return item;
+  },
+
+  // People
+  async getPeopleList(params = {}) {
+    const data = await fetchSection('people');
+    let items = data.items || [];
+
+    if (params.search) {
+      const q = params.search.toLowerCase().trim();
+      items = items.filter((p) => {
+        const nameMatch = p.name && p.name.toLowerCase().includes(q);
+        const realMatch = p.real_name && p.real_name.toLowerCase().includes(q);
+        const synMatch = (p.synonyms || []).some((s) => s.toLowerCase().includes(q));
+        return nameMatch || realMatch || synMatch;
+      });
+    }
+
+    if (params.role) {
+      items = items.filter((p) => (p.roles || []).includes(params.role));
+    }
+
+    if (params.service_status === 'any') {
+      items = items.filter((p) => Boolean(p.service_status));
+    } else if (params.service_status === 'fallen' || params.service_status === 'serving') {
+      items = items.filter((p) => p.service_status === params.service_status);
+    }
+
+    const sort_by = params.sort_by || 'releases_desc';
+    items.sort((a, b) => {
+      switch (sort_by) {
+        case 'name_asc':
+          return (a.name || '').localeCompare(b.name || '', 'uk');
+        case 'created_desc':
+          return (b.created_time || '').localeCompare(a.created_time || '');
+        case 'releases_desc':
+        default:
+          return (b.releases_count || 0) - (a.releases_count || 0);
+      }
+    });
+
+    return paginate(items, params.page, params.limit);
+  },
+
+  async getHonorAlley() {
+    const data = await fetchSection('people');
+    const items = data.items || [];
+    const mapTeams = (p) => {
+      if (Array.isArray(p.teams) && p.teams.length > 0) return p.teams;
+      return (p.team_names || []).map((name, idx) => ({ id: idx + 1, name, logo: null, is_current: true }));
+    };
+
+    const fallen = items
+      .filter((p) => p.service_status === 'fallen')
+      .map((p) => ({ ...p, teams: mapTeams(p) }));
+    const serving = items
+      .filter((p) => p.service_status === 'serving')
+      .map((p) => ({ ...p, teams: mapTeams(p) }));
+    return { fallen, serving };
+  },
+
+  async getPersonDetail(idOrNotionId) {
+    const data = await fetchSection('people');
+    const items = data.items || [];
+    const item = items.find((p) => String(p.id) === String(idOrNotionId) || String(p.notion_id) === String(idOrNotionId));
+    if (!item) throw new Error('Людину не знайдено');
+    return item;
+  },
+
+  async getPeopleFilters() {
+    const data = await fetchSection('people');
+    const roles = ((data.facets && data.facets.roles) || [])
+      .map((r) => (typeof r === 'string' ? r : r?.name))
+      .filter(Boolean);
+    let teams = [];
+    try {
+      const teamsData = await fetchSection('teams');
+      teams = (teamsData.items || []).map((t) => ({ id: String(t.id), name: t.name }));
+    } catch {
+      teams = [];
+    }
+    return { roles, teams };
+  },
+
+  async getPeopleSearchOptions() {
+    const data = await fetchSection('people');
+    const items = data.items || [];
+    return items.map((p) => ({
+      id: p.id,
+      name: p.name,
+      avatar: p.avatar,
+      releases_count: p.releases_count,
+    }));
+  },
+
+  async getRecentPeople(limit = 10) {
+    const data = await fetchSection('people');
+    const items = [...(data.items || [])];
+    items.sort((a, b) => (b.created_time || '').localeCompare(a.created_time || ''));
+    return items.slice(0, limit);
+  },
+
+  // Posters
+  async getPostersList(params = {}) {
+    const data = await fetchSection('posters');
+    let items = [...(data.items || [])];
+
+    if (params.search) {
+      const q = String(params.search).toLowerCase().trim();
+      items = items.filter((p) => (
+        (p.anime_title && p.anime_title.toLowerCase().includes(q))
+        || (p.release_title && p.release_title.toLowerCase().includes(q))
+        || (p.author && p.author.toLowerCase().includes(q))
+        || (p.team && p.team.toLowerCase().includes(q))
+        || (p.hikka_slug && p.hikka_slug.toLowerCase().includes(q))
+        || (p.filename && p.filename.toLowerCase().includes(q))
+      ));
+    }
+    if (params.category) {
+      items = items.filter((p) => p.category === params.category);
+    }
+    if (params.author) {
+      items = items.filter((p) => p.author === params.author);
+    }
+    if (params.team) {
+      items = items.filter((p) => p.team === params.team);
+    }
+    if (params.anime_id) {
+      const aid = Number(params.anime_id);
+      items = items.filter((p) => Number(p.anime_id) === aid);
+    }
+    if (params.release_id) {
+      const rid = Number(params.release_id);
+      items = items.filter((p) => Number(p.release_id) === rid);
+    }
+    if (params.unlinked === true || params.unlinked === 'true' || params.unlinked === '1') {
+      items = items.filter((p) => !p.anime_id);
+    }
+    if (params.only_releases === true || params.only_releases === 'true' || params.only_releases === '1') {
+      items = items.filter((p) => Boolean(p.release_id));
+    } else if (params.only_releases === false || params.only_releases === 'false' || params.only_releases === '0') {
+      items = items.filter((p) => !p.release_id);
+    }
+
+    const sort = params.sort || 'id_desc';
+    items.sort((a, b) => {
+      switch (sort) {
+        case 'id_asc':
+        case 'oldest':
+          return (a.id || 0) - (b.id || 0);
+        case 'title_asc':
+          return (a.anime_title || a.filename || '').localeCompare(b.anime_title || b.filename || '', 'uk');
+        case 'title_desc':
+          return (b.anime_title || b.filename || '').localeCompare(a.anime_title || a.filename || '', 'uk');
+        case 'author_asc':
+          return (a.author || '').localeCompare(b.author || '', 'uk');
+        case 'author_desc':
+          return (b.author || '').localeCompare(a.author || '', 'uk');
+        case 'id_desc':
+        case 'newest':
+        default:
+          return (b.id || 0) - (a.id || 0);
+      }
+    });
+
+    return paginate(items, params.page, params.limit);
+  },
+
+  async getPostersTitles(params = {}) {
+    const [postersData, animeData] = await Promise.all([
+      fetchSection('posters'),
+      fetchSection('anime').catch(() => ({ items: [] })),
+    ]);
+
+    const postersByAnime = new Map();
+    for (const p of (postersData.items || [])) {
+      if (!p.anime_id) continue;
+      if (params.author && p.author !== params.author) continue;
+      if (params.team && p.team !== params.team) continue;
+      if ((params.only_releases === true || params.only_releases === 'true') && !p.release_id) continue;
+      if ((params.only_releases === false || params.only_releases === 'false') && p.release_id) continue;
+      const list = postersByAnime.get(p.anime_id) || [];
+      list.push(p);
+      postersByAnime.set(p.anime_id, list);
+    }
+
+    let items = (animeData.items || []).map((a) => {
+      const posters = postersByAnime.get(a.id) || [];
+      const mainPoster = posters.find((p) => p.is_main) || posters[0] || null;
+      return {
+        id: a.id,
+        notion_id: a.notion_id,
+        title: a.title,
+        romaji: a.romaji,
+        year: a.year,
+        format: a.format,
+        hikka_poster: a.hikka_poster,
+        poster: mainPoster ? mainPoster.file_path : a.poster,
+        posters_count: posters.length,
+        posters,
+      };
+    });
+
+    if (params.filter_mode === 'without_posters') {
+      items = items.filter((t) => t.posters_count === 0);
+    } else if (params.filter_mode === 'with_posters' || params.author || params.team || params.only_releases === true || params.only_releases === 'true') {
+      items = items.filter((t) => t.posters_count > 0);
+    }
+
+    if (params.search) {
+      const q = String(params.search).toLowerCase().trim();
+      items = items.filter((t) => (
+        (t.title && t.title.toLowerCase().includes(q))
+        || (t.romaji && t.romaji.toLowerCase().includes(q))
+        || t.posters.some((p) => (p.author && p.author.toLowerCase().includes(q)) || (p.team && p.team.toLowerCase().includes(q)))
+      ));
+    }
+
+    const sort = params.sort || 'title_asc';
+    items.sort((a, b) => {
+      switch (sort) {
+        case 'title_desc':
+          return (b.title || '').localeCompare(a.title || '', 'uk');
+        case 'posters_desc':
+          return (b.posters_count || 0) - (a.posters_count || 0) || (a.title || '').localeCompare(b.title || '', 'uk');
+        case 'posters_asc':
+          return (a.posters_count || 0) - (b.posters_count || 0) || (a.title || '').localeCompare(b.title || '', 'uk');
+        case 'year_desc':
+          return String(b.year || '').localeCompare(String(a.year || ''));
+        case 'year_asc':
+          return String(a.year || '').localeCompare(String(b.year || ''));
+        case 'title_asc':
+        default:
+          return (a.title || '').localeCompare(b.title || '', 'uk');
+      }
+    });
+
+    return paginate(items, params.page, params.limit);
+  },
+
+  async getPosterCategories() {
+    const data = await fetchSection('posters');
+    const set = new Set((data.items || []).map((p) => p.category).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'uk'));
+  },
+
+  async getPosterAuthors() {
+    const data = await fetchSection('posters');
+    const set = new Set((data.items || []).map((p) => p.author).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'uk'));
+  },
+
+  async getPosterTeams() {
+    const data = await fetchSection('posters');
+    const set = new Set((data.items || []).map((p) => p.team).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'uk'));
+  },
+
+  async getAnimePosters(animeId) {
+    const data = await fetchSection('posters');
+    const aid = Number(animeId);
+    return (data.items || []).filter((p) => Number(p.anime_id) === aid);
+  },
+
+  async getReleasePosters(releaseId) {
+    const data = await fetchSection('posters');
+    const rid = Number(releaseId);
+    return (data.items || []).filter((p) => Number(p.release_id) === rid);
+  },
+
+  // Global search across sections
+  async search(query, category = 'all', limit = 5) {
+    const q = (query || '').toLowerCase().trim();
+    const empty = { total: 0, anime: [], releases: [], teams: [], people: [] };
+    if (!q) return empty;
+
+    const normCategory = {
+      all: 'all',
+      anime: 'anime',
+      release: 'releases',
+      releases: 'releases',
+      team: 'teams',
+      teams: 'teams',
+      people: 'people',
+      person: 'people',
+    }[String(category || 'all').toLowerCase()] || 'all';
+
+    const matchStr = (val) => typeof val === 'string' && val.toLowerCase().includes(q);
+    const out = { total: 0, anime: [], releases: [], teams: [], people: [] };
+
+    // Fast path: try lightweight pre-built search_index section first
+    let searchIdx = null;
+    try {
+      searchIdx = await fetchSection('search_index');
+    } catch {}
+
+    if (searchIdx && Array.isArray(searchIdx.anime)) {
+      if (normCategory === 'all' || normCategory === 'anime') {
+        out.anime = searchIdx.anime
+          .filter((a) => matchStr(a.title) || matchStr(a.romaji) || (a.synonyms || []).some(matchStr))
+          .slice(0, limit)
+          .map((a) => ({ ...a, type: 'anime' }));
+      }
+      if (normCategory === 'all' || normCategory === 'releases') {
+        out.releases = (searchIdx.releases || [])
+          .filter((r) => matchStr(r.title) || (r.teams || []).some(matchStr))
+          .slice(0, limit)
+          .map((r) => ({ ...r, type: 'release' }));
+      }
+      if (normCategory === 'all' || normCategory === 'teams') {
+        out.teams = (searchIdx.teams || [])
+          .filter((t) => matchStr(t.name) || (t.altname || []).some(matchStr) || (t.former_names || []).some(matchStr))
+          .slice(0, limit)
+          .map((t) => ({ ...t, title: t.name || '', type: 'team' }));
+      }
+      if (normCategory === 'all' || normCategory === 'people') {
+        out.people = (searchIdx.people || [])
+          .filter((p) => matchStr(p.name) || matchStr(p.real_name) || (p.synonyms || []).some(matchStr))
+          .slice(0, limit)
+          .map((p) => ({ ...p, title: p.name || '', romaji: p.real_name || null, type: 'people' }));
+      }
+      out.total = out.anime.length + out.releases.length + out.teams.length + out.people.length;
+      return out;
+    }
+
+    if (normCategory === 'all' || normCategory === 'anime') {
+      try {
+        const aData = await fetchSection('anime');
+        out.anime = (aData.items || [])
+          .filter((a) => matchStr(a.title) || matchStr(a.romaji) || (a.synonyms || []).some(matchStr))
+          .slice(0, limit)
+          .map((a) => ({
+            id: a.id,
+            notion_id: a.notion_id,
+            type: 'anime',
+            title: a.title || '',
+            romaji: a.romaji || null,
+            subtitle: [a.format, a.year].filter(Boolean).join(' • ') || null,
+            image: a.poster || a.poster_url || null,
+            badge: a.status || null,
+            score: a.score ?? null,
+          }));
+      } catch {}
+    }
+
+    if (normCategory === 'all' || normCategory === 'releases') {
+      try {
+        const rData = await fetchSection('releases');
+        out.releases = (rData.items || [])
+          .filter((r) => matchStr(r.title) || (r.teams || []).some((t) => matchStr(t.name)))
+          .slice(0, limit)
+          .map((r) => ({
+            id: r.id,
+            notion_id: r.notion_id,
+            type: 'release',
+            title: r.title || '',
+            romaji: null,
+            subtitle: (r.teams || []).map((t) => t.name).filter(Boolean).join(', ') || null,
+            image: r.poster || r.poster_url || null,
+            badge: r.status || null,
+            score: null,
+          }));
+      } catch {}
+    }
+
+    if (normCategory === 'all' || normCategory === 'teams') {
+      try {
+        const tData = await fetchSection('teams');
+        out.teams = (tData.items || [])
+          .filter((t) => matchStr(t.name) || (t.altname || []).some(matchStr) || (t.former_names || []).some((f) => matchStr(f.name)))
+          .slice(0, limit)
+          .map((t) => ({
+            id: t.id,
+            notion_id: t.notion_id,
+            type: 'team',
+            title: t.name || '',
+            romaji: null,
+            subtitle: Array.isArray(t.type_team) ? t.type_team.join(', ') : (t.type_team || null),
+            image: t.logo || t.logo_url || null,
+            badge: t.status || null,
+            score: null,
+          }));
+      } catch {}
+    }
+
+    if (normCategory === 'all' || normCategory === 'people') {
+      try {
+        const pData = await fetchSection('people');
+        out.people = (pData.items || [])
+          .filter((p) => matchStr(p.name) || matchStr(p.real_name) || (p.synonyms || []).some(matchStr))
+          .slice(0, limit)
+          .map((p) => ({
+            id: p.id,
+            notion_id: p.notion_id,
+            type: 'people',
+            title: p.name || '',
+            romaji: p.real_name || null,
+            team_name: p.team_name || null,
+            roles: Array.isArray(p.roles) ? p.roles : [],
+            releases_count: p.releases_count || 0,
+            image: p.avatar || p.avatar_url || null,
+            badge: null,
+            score: null,
+          }));
+      } catch {}
+    }
+
+    out.total = out.anime.length + out.releases.length + out.teams.length + out.people.length;
+    return out;
+  },
+
+  async getOnThisDay(month, day) {
+    const targetMonth = Number(month);
+    const targetDay = Number(day);
+    const [pData, tData] = await Promise.all([
+      fetchSection('people').catch(() => ({ items: [] })),
+      fetchSection('teams').catch(() => ({ items: [] })),
+    ]);
+
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), targetMonth - 1, targetDay);
+    const birthdays = [];
+    const upcoming = [];
+
+    (pData.items || []).forEach((p) => {
+      const parsed = parseBirthDateParts(p.birth_date);
+      if (!parsed) return;
+      if (parsed.month === targetMonth && parsed.day === targetDay) {
+        birthdays.push(p);
+      } else {
+        let candidate = new Date(today.getFullYear(), parsed.month - 1, parsed.day);
+        if (candidate < todayStart) candidate = new Date(today.getFullYear() + 1, parsed.month - 1, parsed.day);
+        const daysUntil = Math.round((candidate - todayStart) / 86400000);
+        upcoming.push({ ...p, birth_month: parsed.month, birth_day: parsed.day, days_until: daysUntil });
+      }
+    });
+
+    upcoming.sort((a, b) => a.days_until - b.days_until || a.name.localeCompare(b.name));
+
+    const teamsFounded = (tData.items || []).filter((t) => {
+      const parsed = parseBirthDateParts(t.founded);
+      return parsed && parsed.month === targetMonth && parsed.day === targetDay;
+    });
+
+    return {
+      is_fallback: true,
+      releases_is_fallback: true,
+      month: targetMonth,
+      day: targetDay,
+      birthdays,
+      upcoming_birthdays: birthdays.length ? [] : upcoming.slice(0, 5),
+      teams_founded: teamsFounded,
+      releases: [],
+      events: [],
+    };
+  },
+
+  async getMonthEvents(month) {
+    const targetMonth = Number(month);
+    const [pData, tData] = await Promise.all([
+      fetchSection('people').catch(() => ({ items: [] })),
+      fetchSection('teams').catch(() => ({ items: [] })),
+    ]);
+
+    const birthdays = (pData.items || [])
+      .map((p) => ({ person: p, parsed: parseBirthDateParts(p.birth_date) }))
+      .filter(({ parsed }) => parsed && parsed.month === targetMonth)
+      .sort((a, b) => a.parsed.day - b.parsed.day)
+      .map(({ person }) => person);
+
+    const teamsFounded = (tData.items || [])
+      .map((t) => ({ team: t, parsed: parseBirthDateParts(t.founded) }))
+      .filter(({ parsed }) => parsed && parsed.month === targetMonth)
+      .sort((a, b) => a.parsed.day - b.parsed.day)
+      .map(({ team }) => team);
+
+    return { month: targetMonth, birthdays, teams_founded: teamsFounded, releases: [], events: [], is_fallback: true };
+  },
+};
+
+function parseBirthDateParts(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().slice(0, 10);
+  let m;
+  if ((m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(s))) {
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    return month >= 1 && month <= 12 && day >= 1 && day <= 31 ? { month, day } : null;
+  }
+  if ((m = /^(\d{1,2})[./-](\d{1,2})(?:[./-]\d{2,4})?$/.exec(s))) {
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    return month >= 1 && month <= 12 && day >= 1 && day <= 31 ? { month, day } : null;
+  }
+  return null;
+}

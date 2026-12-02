@@ -1,0 +1,296 @@
+/* Base Details View Container & Shared Entity Chips */
+
+.details-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Chips in Release and Team Details */
+.release-people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.release-person-chip,
+.team-member-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-large);
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.release-person-chip:hover,
+.team-member-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border);
+  background: var(--bg-card);
+}
+
+.release-person-avatar,
+.team-member-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-circle);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.release-person-avatar img,
+.team-member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.release-person-avatar i,
+.team-member-avatar i {
+  font-size: 18px;
+  color: var(--text-tertiary);
+}
+
+.release-person-info,
+.team-member-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+}
+
+.release-person-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.release-person-name,
+.team-member-name {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.release-person-extra {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-family: var(--font-family-mono);
+  white-space: nowrap;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.release-person-role,
+.team-member-roles {
+  font-size: var(--font-size-caption);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Shared Poster Ambient Shadow & Compact Actions Toolbar */
+:is(.title-poster-wrapper, .release-poster-wrapper).has-poster-shadow {
+  box-shadow:
+    0 8px 20px -4px rgba(0, 0, 0, 0.45),
+    0 14px 36px -6px rgba(var(--poster-shadow-rgb), 0.44),
+    0 22px 54px -10px rgba(var(--poster-shadow-rgb), 0.28);
+}
+
+[data-theme="light"] :is(.title-poster-wrapper, .release-poster-wrapper).has-poster-shadow {
+  box-shadow:
+    0 8px 20px -4px rgba(0, 0, 0, 0.14),
+    0 14px 34px -6px rgba(var(--poster-shadow-rgb), 0.36),
+    0 22px 48px -10px rgba(var(--poster-shadow-rgb), 0.22);
+}
+
+:is(.title-poster-actions, .release-poster-actions) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+}
+
+:is(.title-poster-actions-row, .release-poster-actions-row) {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  z-index: 1;
+}
+
+.poster-bookmark-status-slot {
+  width: 100%;
+}
+
+.poster-bookmark-status-slot:empty {
+  display: none;
+}
+
+:is(.team-logo-actions, .person-avatar-actions) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.team-bookmark-slot {
+  width: 100%;
+}
+
+:is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 34px;
+  min-inline-size: 34px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: var(--radius-medium);
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+
+:is(.team-action-btn, .person-action-btn) {
+  width: 100%;
+}
+
+:is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) i {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+:is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn).is-icon-only {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 6px;
+}
+
+.release-action-btn.release-quick-inc-action-btn {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+:is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) i.spin {
+  animation: spinPosterAction 1s linear infinite;
+}
+
+@keyframes spinPosterAction {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) {
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  :is(.title-poster-wrapper, .release-poster-wrapper).has-poster-shadow {
+    transition: box-shadow var(--transition-normal), border-color var(--transition-fast), transform var(--transition-fast);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) i.spin {
+    animation: none;
+  }
+}
+
+@media (hover: hover) {
+  :is(.title-poster-wrapper, .release-poster-wrapper).has-poster-shadow.has-gallery:hover {
+    box-shadow:
+      0 10px 24px -4px rgba(0, 0, 0, 0.5),
+      0 18px 42px -6px rgba(var(--poster-shadow-rgb), 0.54),
+      0 26px 62px -8px rgba(var(--poster-shadow-rgb), 0.34);
+  }
+
+  [data-theme="light"] :is(.title-poster-wrapper, .release-poster-wrapper).has-poster-shadow.has-gallery:hover {
+    box-shadow:
+      0 10px 24px -4px rgba(0, 0, 0, 0.18),
+      0 18px 40px -6px rgba(var(--poster-shadow-rgb), 0.44),
+      0 26px 56px -8px rgba(var(--poster-shadow-rgb), 0.28);
+  }
+
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn):hover {
+    background: var(--bg-control-hover);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    transform: translateY(-1px);
+  }
+
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn):disabled:hover {
+    background: var(--bg-control);
+    border-color: var(--border-control);
+    color: var(--text-primary);
+    transform: none;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) {
+    min-block-size: 40px;
+  }
+
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn).is-icon-only {
+    min-inline-size: 40px;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn) {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+    forced-color-adjust: auto;
+  }
+
+  :is(.title-action-btn, .release-action-btn, .team-action-btn, .person-action-btn):focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  :is(.title-poster-wrapper, .release-poster-wrapper).has-poster-shadow {
+    box-shadow: none;
+    border: 1px solid CanvasText;
+  }
+}

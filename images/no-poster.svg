@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="100%" stop-color="#27272a"/>
+    </linearGradient>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#71717a"/>
+      <stop offset="100%" stop-color="#52525b"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Card Background -->
+  <rect width="300" height="450" fill="url(#bgGrad)" rx="8" />
+  <rect x="1" y="1" width="298" height="448" fill="none" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="6 4" rx="7" />
+
+  <!-- Center Placeholder Icon -->
+  <g transform="translate(110, 165)" fill="url(#iconGrad)">
+    <path d="M72 0H8C3.58 0 0 3.58 0 8v64c0 4.42 3.58 8 8 8h64c4.42 0 8-3.58 8-8V8c0-4.42-3.58-8-8-8zm0 72H8V8h64v64z"/>
+    <path d="M22 28a6 6 0 1 0 0-12 6 6 0 0 0 0 12zm36 28H14l16-20 10 12 8-10 10 18z"/>
+  </g>
+
+  <!-- Label -->
+  <text x="150" y="275" font-family="'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="500" fill="#a1a1aa" text-anchor="middle" letter-spacing="0.5">
+    Немає постера
+  </text>
+</svg>

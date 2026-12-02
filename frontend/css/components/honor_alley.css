@@ -1,0 +1,341 @@
+/* ==========================================================================
+   Honor Alley ("Алея слави") & Memorial / Defender Badges
+   ========================================================================== */
+
+.home-honor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px 24px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xlarge);
+  box-shadow: var(--shadow-card);
+}
+
+.home-honor-header {
+  margin-bottom: 2px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-honor-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-honor-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.home-honor-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-honor-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.home-honor-group-title--fallen {
+  color: #b47d14;
+}
+
+[data-theme="dark"] .home-honor-group-title--fallen {
+  color: #e6be6a;
+}
+
+.home-honor-group-title--serving {
+  color: var(--accent-primary);
+}
+
+.home-honor-group-count {
+  font-size: var(--font-size-caption);
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.home-honor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.home-honor-grid--fallen {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+/* Honor Card Base */
+.home-honor-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-large);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card-secondary);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--transition-normal), border-color var(--transition-fast), box-shadow var(--transition-normal), background-color var(--transition-fast);
+  overflow: hidden;
+}
+
+.home-honor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.home-honor-card:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Fallen Memorial Card */
+.home-honor-card--fallen {
+  background: linear-gradient(135deg, #1f1d1a 0%, #27231d 100%);
+  border-color: rgba(218, 179, 92, 0.36);
+  color: #f4efe6;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.home-honor-card--fallen::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #eab308 0%, #926c15 100%);
+}
+
+.home-honor-card--fallen:hover {
+  border-color: rgba(230, 190, 106, 0.68);
+  background: linear-gradient(135deg, #25221e 0%, #2f2a22 100%);
+}
+
+/* Serving Defender Card */
+.home-honor-card--serving {
+  background-color: var(--bg-card-secondary);
+  border-color: var(--border-card);
+}
+
+.home-honor-card--serving::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #0078d4 0%, #0078d4 50%, #eab308 50%, #eab308 100%);
+}
+
+.home-honor-card--serving:hover {
+  border-color: var(--accent-border);
+  background-color: var(--bg-card-hover);
+}
+
+/* Avatar */
+.home-honor-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  background-color: var(--bg-card);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-control);
+}
+
+.home-honor-card--fallen .home-honor-avatar {
+  background-color: #2f2a22;
+  border-color: rgba(230, 190, 106, 0.48);
+  color: #e6be6a;
+}
+
+.home-honor-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-honor-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.home-honor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-honor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.home-honor-pill--fallen {
+  background: rgba(230, 190, 106, 0.16);
+  color: #f0cf85;
+  border: 1px solid rgba(230, 190, 106, 0.34);
+}
+
+.home-honor-pill--serving {
+  background: rgba(0, 120, 212, 0.12);
+  color: var(--accent-primary);
+  border: 1px solid rgba(0, 120, 212, 0.24);
+}
+
+[data-theme="dark"] .home-honor-pill--serving {
+  color: #6cb8f6;
+  background: rgba(0, 120, 212, 0.2);
+  border-color: rgba(108, 184, 246, 0.28);
+}
+
+.home-honor-date {
+  font-size: 11px;
+  color: #d9cfa8;
+  font-weight: 500;
+}
+
+.home-honor-name-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.home-honor-name {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-honor-card--fallen .home-honor-name {
+  color: #ffffff;
+}
+
+.home-honor-realname {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-honor-card--fallen .home-honor-realname {
+  color: #d4cdc0;
+}
+
+.home-honor-note {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.home-honor-card--fallen .home-honor-note {
+  color: #cec5b3;
+}
+
+.home-honor-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.home-honor-teams {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.home-honor-team-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  border: 1px solid var(--border-control);
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 180px;
+}
+
+.home-honor-card--fallen .home-honor-team-tag {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e6e0d5;
+}
+
+.home-honor-team-tag img {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.home-honor-team-tag span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-honor-works {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.home-honor-card--fallen .home-honor-works {
+  color: #cfc6b4;
+}
+
+@media (max-width: 768px) {
+  .home-honor-section {
+    padding: 16px;
+  }
+
+  .home-honor-grid,
+  .home-honor-grid--fallen {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,1242 @@
+/* Admin Issue Tracking & Release Absorption */
+
+/* ══════════════════════════════════════════════════════
+   ISSUES SUB-NAVIGATION & COMMAND BAR
+══════════════════════════════════════════════════════ */
+.issues-subnav {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-large);
+  padding: 4px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.issues-subnav-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.issues-subnav-btn > span:not(.issues-subnav-badge) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.issues-subnav-btn i {
+  font-size: 14px;
+  opacity: 0.85;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.issues-subnav-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-control-hover);
+}
+
+.issues-subnav-btn.active {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.issues-subnav-btn.active i {
+  color: var(--accent-primary);
+  opacity: 1;
+}
+
+.issues-subnav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 14px;
+  right: 14px;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--accent-primary);
+}
+
+.issues-subnav-badge {
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.issues-subnav-btn.active .issues-subnav-badge {
+  background-color: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  color: var(--accent-primary);
+}
+
+.issues-subview {
+  display: block;
+}
+
+.issues-subview.is-hidden {
+  display: none;
+}
+
+/* Command Bar */
+.issues-command-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.issues-command-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+}
+
+.issues-command-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.issues-filter-pills {
+  margin-bottom: 0;
+  max-width: 100%;
+}
+
+.issues-checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-control);
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+}
+
+.issues-checkbox-pill:hover {
+  background-color: var(--bg-control-hover);
+  color: var(--text-primary);
+  border-color: var(--border-control-hover);
+}
+
+.issues-checkbox-pill:has(input:checked) {
+  background-color: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-control));
+  border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+  color: var(--text-primary);
+}
+
+.issues-checkbox-pill input[type="checkbox"] {
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.issues-search-box {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.issues-search-box .search-field-input {
+  padding-right: 30px;
+}
+
+.issues-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-tertiary);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.issues-search-clear:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-control-hover);
+}
+
+.issues-search-box.has-value .issues-search-clear {
+  display: inline-flex;
+}
+
+/* ══════════════════════════════════════════════════════
+   ISSUES TABLES & CELLS
+══════════════════════════════════════════════════════ */
+.issues-table-wrapper {
+  container-type: inline-size;
+}
+
+.issues-table .col-id {
+  width: 68px;
+}
+
+.issues-table .col-poster {
+  width: 64px;
+}
+
+.issues-table .col-actions-sm {
+  width: 156px;
+}
+
+.issues-table .col-actions-md {
+  width: 184px;
+}
+
+.issues-table .col-actions-lg {
+  width: 230px;
+}
+
+.issues-table .col-linked-title {
+  width: 230px;
+}
+
+.issues-table .col-linked-team {
+  width: 180px;
+}
+
+.issues-table .col-linked-type {
+  width: 150px;
+}
+
+.issue-cell-id {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.issue-primary-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.issue-sub-romaji {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.issue-secondary-text {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.issue-muted-text {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.issue-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.issue-team-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 13px;
+  transition: color var(--transition-fast);
+}
+
+.issue-team-row:hover {
+  color: var(--accent-primary);
+}
+
+.issue-team-avatar {
+  width: 28px;
+  height: 28px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-control);
+  flex-shrink: 0;
+}
+
+.issue-team-avatar-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-secondary);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.issue-status-stack,
+.issue-activity-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.issue-note-warning {
+  font-size: 11px;
+  color: var(--badge-yellow-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.issue-note-reason {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.issue-note-stopped {
+  font-size: 11px;
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.issue-table-state-cell {
+  text-align: center !important;
+  padding: 36px 16px !important;
+  color: var(--text-tertiary) !important;
+  font-size: 13.5px;
+}
+
+.issue-table-error-cell {
+  text-align: center !important;
+  padding: 28px 16px !important;
+  color: var(--badge-red-text) !important;
+  font-size: 13.5px;
+}
+
+/* Issue tracking: Linked same-team releases */
+.issue-title-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.issue-title-thumb {
+  width: 44px;
+  height: 62px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-small, 4px);
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-control);
+  flex-shrink: 0;
+}
+
+.issue-title-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.issue-title-link {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.issue-title-link:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+.issue-title-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.issue-teams-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.issue-team-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.issue-team-item:hover {
+  color: var(--accent-primary);
+}
+
+.issue-team-logo {
+  width: 20px;
+  height: 20px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-control);
+  flex-shrink: 0;
+}
+
+.issue-team-icon-fallback {
+  font-size: 15px;
+  color: var(--text-tertiary);
+}
+
+.issue-rel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-small, 6px);
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.issue-rel-card:hover {
+  border-color: var(--border-control-hover);
+  background: var(--bg-control-hover);
+}
+
+.issue-rel-card.dub-card {
+  border-left: 3px solid var(--accent-primary, #0078d4);
+}
+
+.issue-rel-card.sub-card {
+  border-left: 3px solid #8e44ad;
+}
+
+.issue-rel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.issue-rel-edit-btn {
+  margin-left: auto;
+}
+
+.issue-rel-id {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.issue-rel-id:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+.issue-rel-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.issue-rel-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.issue-rel-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ══════════════════════════════════════════════════════
+   TEAM STATUS MODAL
+══════════════════════════════════════════════════════ */
+.team-status-modal-content {
+  max-width: 520px;
+}
+
+.team-status-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.team-status-modal-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.team-status-field {
+  margin-bottom: 16px;
+}
+
+.team-status-hint {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.team-status-warning-box {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-medium);
+  background: rgba(255, 185, 0, 0.08);
+  border: 1px solid rgba(255, 185, 0, 0.25);
+}
+
+.team-status-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  user-select: none;
+  color: var(--text-primary);
+}
+
+.team-status-checkbox-label input[type="checkbox"] {
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: var(--accent-primary);
+}
+
+.team-status-modal-footer {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.spinner-inline-sm {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+/* ══════════════════════════════════════════════════════
+   RESPONSIVE TABLE LABELS & CONTAINER QUERIES
+══════════════════════════════════════════════════════ */
+#issuesReleasesTable {
+  --label-3: "Команда";
+  --label-4: "Тип";
+  --label-5: "Серії";
+  --label-6: "Статус";
+  --label-7: "Проблема";
+}
+
+#issuesTitlesTable {
+  --label-4: "Рік";
+  --label-5: "Формат";
+  --label-6: "Статус";
+  --label-7: "Релізи";
+}
+
+#issuesTeamsTable {
+  --label-3: "Поточний статус";
+  --label-4: "Остання активність";
+  --label-5: "Незавершені релізи";
+}
+
+#issuesLinkedTable {
+  --label-2: "Спільна команда";
+  --label-3: "Основний / Озвучений реліз";
+  --label-4: "Пов'язаний / Субтитрований реліз";
+  --label-5: "Тип зв'язку";
+}
+
+#syncResultsTable {
+  --label-3: "Статус";
+  --label-4: "Серії";
+  --label-5: "Рейтинг Hikka";
+  --label-6: "Результат";
+}
+
+@container (width < 720px) {
+  .issues-table,
+  .issues-table thead,
+  .issues-table tbody,
+  .issues-table tr,
+  .issues-table th,
+  .issues-table td {
+    display: block;
+  }
+
+  /* MANDATORY: Hide column header from layout and screen readers. */
+  .issues-table thead {
+    display: none;
+  }
+
+  .issues-table tbody tr {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-large);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .issues-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .issues-table tbody tr:hover td {
+    background-color: transparent;
+  }
+
+  .issues-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: right;
+  }
+
+  .issues-table td::before {
+    font-family: var(--font-family);
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .issues-table td.issue-table-state-cell,
+  .issues-table td.issue-table-error-cell {
+    display: block;
+    border-bottom: none;
+    text-align: center !important;
+  }
+
+  /* --- 1. Releases Table Mobile Card Layout --- */
+  #issuesReleasesTable td:nth-child(1) {
+    padding: 0 0 2px 0;
+    border-bottom: none;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #issuesReleasesTable td:nth-child(2) {
+    padding: 0 0 10px 0;
+    margin-bottom: 2px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  /* MANDATORY: The accessible name (after the /) ensures screen readers announce the label correctly without the trailing colon. */
+  #issuesReleasesTable td:nth-child(3)::before { content: var(--label-3) ": " / var(--label-3); }
+  #issuesReleasesTable td:nth-child(4)::before { content: var(--label-4) ": " / var(--label-4); }
+  #issuesReleasesTable td:nth-child(5)::before { content: var(--label-5) ": " / var(--label-5); }
+  #issuesReleasesTable td:nth-child(6)::before { content: var(--label-6) ": " / var(--label-6); }
+  #issuesReleasesTable td:nth-child(7)::before { content: var(--label-7) ": " / var(--label-7); }
+
+  #issuesReleasesTable td:nth-child(8) {
+    border-bottom: none;
+    padding: 10px 0 0 0;
+    justify-content: flex-end;
+  }
+
+  #issuesReleasesTable td:nth-child(8) .issue-actions-group {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* --- 2. Titles Table Mobile Card Layout --- */
+  #issuesTitlesTable td:nth-child(2) {
+    float: left;
+    padding: 0;
+    margin: 0 12px 10px 0;
+    border-bottom: none;
+    width: auto;
+  }
+
+  #issuesTitlesTable td:nth-child(2) .admin-poster-thumb {
+    width: 48px;
+    height: 68px;
+  }
+
+  #issuesTitlesTable td:nth-child(1) {
+    display: block;
+    padding: 0 0 2px 0;
+    border-bottom: none;
+    text-align: left;
+  }
+
+  #issuesTitlesTable td:nth-child(3) {
+    display: block;
+    padding: 0 0 10px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+    min-height: 52px;
+  }
+
+  #issuesTitlesTable td:nth-child(4) {
+    clear: both;
+  }
+
+  #issuesTitlesTable td:nth-child(4)::before { content: var(--label-4) ": " / var(--label-4); }
+  #issuesTitlesTable td:nth-child(5)::before { content: var(--label-5) ": " / var(--label-5); }
+  #issuesTitlesTable td:nth-child(6)::before { content: var(--label-6) ": " / var(--label-6); }
+  #issuesTitlesTable td:nth-child(7)::before { content: var(--label-7) ": " / var(--label-7); }
+
+  #issuesTitlesTable td:nth-child(8) {
+    border-bottom: none;
+    padding: 10px 0 0 0;
+    justify-content: flex-end;
+  }
+
+  #issuesTitlesTable td:nth-child(8) .issue-actions-group {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  #issuesTitlesTable td:nth-child(8) .sync-issue-title-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* --- 3. Teams Table Mobile Card Layout --- */
+  #issuesTeamsTable td:nth-child(1) {
+    padding: 0 0 2px 0;
+    border-bottom: none;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #issuesTeamsTable td:nth-child(2) {
+    padding: 0 0 10px 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #issuesTeamsTable td:nth-child(3),
+  #issuesTeamsTable td:nth-child(4) {
+    align-items: flex-start;
+  }
+
+  #issuesTeamsTable td:nth-child(3) .issue-status-stack,
+  #issuesTeamsTable td:nth-child(4) .issue-activity-stack {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  #issuesTeamsTable td:nth-child(3)::before { content: var(--label-3) ": " / var(--label-3); }
+  #issuesTeamsTable td:nth-child(4)::before { content: var(--label-4) ": " / var(--label-4); }
+  #issuesTeamsTable td:nth-child(5)::before { content: var(--label-5) ": " / var(--label-5); }
+
+  #issuesTeamsTable td:nth-child(6) {
+    border-bottom: none;
+    padding: 10px 0 0 0;
+    justify-content: flex-end;
+  }
+
+  #issuesTeamsTable td:nth-child(6) .issue-actions-group {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* --- 4. Linked Releases Table Mobile Card Layout --- */
+  #issuesLinkedTable td:nth-child(1) {
+    padding: 0 0 10px 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #issuesLinkedTable td:nth-child(2)::before {
+    content: var(--label-2) ": " / var(--label-2);
+  }
+
+  #issuesLinkedTable td:nth-child(2) .issue-teams-cell {
+    align-items: flex-end;
+  }
+
+  #issuesLinkedTable td:nth-child(3),
+  #issuesLinkedTable td:nth-child(4) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    text-align: left;
+  }
+
+  #issuesLinkedTable td:nth-child(3)::before { content: var(--label-3) ": " / var(--label-3); }
+  #issuesLinkedTable td:nth-child(4)::before { content: var(--label-4) ": " / var(--label-4); }
+  #issuesLinkedTable td:nth-child(5)::before { content: var(--label-5) ": " / var(--label-5); }
+
+  #issuesLinkedTable td:nth-child(5) {
+    border-bottom: none;
+    padding: 10px 0 0 0;
+  }
+
+  /* --- 5. Hikka Sync Results Table Mobile Card Layout --- */
+  #syncResultsTable td:nth-child(1) {
+    padding: 0 0 2px 0;
+    border-bottom: none;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #syncResultsTable td:nth-child(2) {
+    padding: 0 0 10px 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  #syncResultsTable td:nth-child(3)::before { content: var(--label-3) ": " / var(--label-3); }
+  #syncResultsTable td:nth-child(4)::before { content: var(--label-4) ": " / var(--label-4); }
+  #syncResultsTable td:nth-child(5)::before { content: var(--label-5) ": " / var(--label-5); }
+  #syncResultsTable td:nth-child(6)::before { content: var(--label-6) ": " / var(--label-6); }
+
+  #syncResultsTable td:nth-child(6) {
+    align-items: flex-start;
+  }
+
+  #syncResultsTable td:nth-child(7) {
+    border-bottom: none;
+    padding: 10px 0 0 0;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  .issues-table-wrapper {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    overflow-x: visible;
+  }
+
+  .issues-subnav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    overflow: visible;
+  }
+
+  .issues-subnav-btn {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 8px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .issues-subnav-btn > span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .issues-command-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .issues-command-left {
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .issues-filter-pills {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .issues-filter-pills .admin-filter-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .issues-checkbox-pill {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .issues-command-right {
+    width: 100%;
+  }
+
+  .issues-search-box {
+    width: 100%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   ADMIN TEXT CLEANER & NICKNAMES TOOL
+══════════════════════════════════════════════════════ */
+.cleaner-workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .cleaner-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cleaner-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cleaner-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cleaner-card-title-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent-primary);
+}
+
+.cleaner-card-title-box i {
+  font-size: 18px;
+}
+
+.cleaner-card-title {
+  font-family: var(--font-family);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.cleaner-card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cleaner-card-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.cleaner-textarea {
+  width: 100%;
+  min-height: 240px;
+  resize: vertical;
+  padding: 12px 14px;
+  font-family: var(--font-family);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.cleaner-textarea:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+}
+
+.cleaner-output-textarea {
+  background-color: color-mix(in srgb, var(--bg-control) 80%, var(--bg-card));
+  font-weight: 500;
+}
+
+.cleaner-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background-color: color-mix(in srgb, var(--bg-card) 60%, rgba(0, 0, 0, 0.2));
+  border-top: 1px solid var(--border-subtle);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cleaner-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cleaner-toggle-label input[type="checkbox"] {
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+}
+
+.cleaner-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full, 999px);
+  background-color: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cleaner-count-badge strong {
+  font-family: var(--font-family-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cleaner-chips-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.cleaner-chips-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cleaner-chips-title {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cleaner-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.cleaner-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full, 999px);
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+
+.cleaner-chip:hover {
+  background-color: color-mix(in srgb, var(--accent-primary) 15%, var(--bg-control));
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.cleaner-chip i {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.cleaner-chip:hover i {
+  opacity: 1;
+}
+
+.cleaner-chip.copied {
+  background-color: #107c10 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.cleaner-chip.copied i {
+  opacity: 1;
+}
+
+.cleaner-footer-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+.cleaner-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copied-btn {
+  background-color: #107c10 !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* ══════════════════════════════════════════════════════
+   ADMIN HIKKA SYNC TAB
+══════════════════════════════════════════════════════ */
+.sync-stat-ongoing {
+  color: var(--accent-primary);
+}
+
+.sync-stat-announced {
+  color: #c58af9;
+}
+
+.sync-stat-changed {
+  color: #4cc38a;
+}
+
+.sync-progress-fill {
+  width: var(--sync-progress, 0%);
+}
+
+.sync-changes-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.sync-changes-details {
+  font-family: var(--font-family);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@container (width < 720px) {
+  .sync-changes-stack {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+

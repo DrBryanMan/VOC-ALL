@@ -1,0 +1,814 @@
+/* ══════════════════════════════════════════════════════
+   Title Relations & Franchise Block
+══════════════════════════════════════════════════════ */
+
+.title-relations-block {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.relations-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.relations-block-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-family);
+}
+
+.relations-block-title i {
+  color: var(--accent-primary);
+  font-size: 19px;
+}
+
+.franchise-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.franchise-link-pill:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.franchise-link-pill i {
+  color: var(--accent-primary);
+  font-size: 14px;
+}
+
+.franchise-label {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.franchise-name {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.franchise-count-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent-primary);
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-family-mono);
+}
+
+/* Relations Category Tabs (No-Franchise Mode) */
+.relations-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+}
+
+.relations-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.relations-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-control-hover);
+}
+
+.relations-tab-btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.relations-tab-btn.is-active {
+  background: var(--bg-card-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-control);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.relations-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-family-mono);
+}
+
+.relations-tab-btn.is-active .relations-tab-count {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.relations-tab-panel[hidden] {
+  display: none !important;
+}
+
+.relations-tab-hint {
+  margin: 12px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+}
+
+/* Relations Cards Grid */
+.relations-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.relation-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.relation-card:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--text-primary);
+}
+
+.relation-card.is-current {
+  border-color: var(--accent-primary);
+  background: rgba(92, 135, 255, 0.08);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.relation-card-poster-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-control);
+  overflow: hidden;
+}
+
+.relation-card-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-medium);
+}
+
+.relation-type-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(20, 24, 32, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.franchise-relation-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius-small);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-family);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.relation-type-sequel {
+  background: rgba(16, 124, 65, 0.88);
+  border-color: rgba(76, 175, 80, 0.4);
+}
+
+.relation-type-prequel {
+  background: rgba(180, 80, 20, 0.88);
+  border-color: rgba(255, 152, 0, 0.4);
+}
+
+.relation-type-spin_off {
+  background: rgba(138, 43, 226, 0.88);
+  border-color: rgba(186, 104, 200, 0.4);
+}
+
+.relation-type-side_story {
+  background: rgba(30, 110, 190, 0.88);
+  border-color: rgba(92, 135, 255, 0.4);
+}
+
+.relation-type-alternative_version {
+  background: rgba(0, 130, 130, 0.88);
+  border-color: rgba(38, 198, 218, 0.4);
+}
+
+.relation-type-parent_story,
+.relation-type-full_story {
+  background: rgba(37, 99, 235, 0.88);
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+.relation-type-summary {
+  background: rgba(161, 98, 7, 0.88);
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.relation-type-current {
+  background: var(--accent-primary);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.relation-card-info {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.relation-card-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-family);
+}
+
+.relation-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: auto;
+}
+
+.relation-meta-format {
+  background: var(--bg-control);
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-control);
+}
+
+.relation-meta-episodes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-tertiary);
+}
+
+.relation-meta-releases {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-tertiary);
+}
+
+/* ══════════════════════════════════════════════════════
+   Franchise Modal & Timeline
+══════════════════════════════════════════════════════ */
+
+.franchise-modal {
+  max-width: 680px;
+  width: 90%;
+  border-radius: var(--radius-large);
+  overflow: hidden;
+}
+
+.franchise-modal-content {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+}
+
+.franchise-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-card);
+  background: var(--bg-card);
+}
+
+.franchise-header-title-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.franchise-header-title-box i {
+  font-size: 24px;
+  color: var(--accent-primary);
+}
+
+.franchise-modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+}
+
+.franchise-modal-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: block;
+  margin-top: 2px;
+}
+
+.franchise-modal-close-btn {
+  background: transparent;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.franchise-modal-close-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-control-hover);
+}
+
+.franchise-modal-close-btn:active {
+  background-color: var(--bg-control-active);
+  transform: scale(0.96);
+}
+
+.franchise-modal-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.franchise-format-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-card);
+}
+
+.franchise-format-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.franchise-format-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.franchise-format-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+}
+
+.franchise-format-header-title i {
+  color: var(--accent-primary);
+  font-size: 15px;
+}
+
+.franchise-format-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-control);
+  padding: 2px 8px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-control);
+}
+
+.franchise-titles-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.franchise-timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.franchise-timeline-item.is-current .franchise-title-card {
+  border-color: var(--accent-primary);
+  background: rgba(92, 135, 255, 0.08);
+}
+
+.timeline-step {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-circle);
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-family: var(--font-family-mono);
+  flex-shrink: 0;
+}
+
+.franchise-timeline-item.is-current .timeline-step {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.franchise-title-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-medium);
+  transition: all var(--transition-fast);
+}
+
+.franchise-title-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateX(3px);
+}
+
+.franchise-card-poster-link {
+  width: 44px;
+  height: 60px;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.franchise-card-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.franchise-card-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.franchise-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.franchise-card-title-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.franchise-card-title-link:hover {
+  color: var(--accent-primary);
+}
+
+.current-title-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  background: var(--accent-primary);
+  color: #fff;
+}
+
+.franchise-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.franchise-admin-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--accent-bg-subtle, rgba(92, 135, 255, 0.08));
+  border: 1px solid var(--accent-border, rgba(92, 135, 255, 0.25));
+  border-radius: var(--radius-medium);
+  margin-bottom: 6px;
+}
+
+.franchise-sync-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+}
+
+.franchise-sync-info i {
+  color: var(--accent-primary);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+
+/* ══════════════════════════════════════════════════════
+   Mobile Relations Grid & Card Enhancements
+══════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  .relations-tabs {
+    width: 100%;
+  }
+
+  .relations-tab-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .relations-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .relation-card-poster-wrap {
+    aspect-ratio: 2 / 3;
+  }
+
+  .relation-type-chip {
+    font-size: 10px;
+    padding: 2px 6px;
+    top: 5px;
+    left: 5px;
+    max-width: calc(100% - 10px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .relation-card-info {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .relation-card-title {
+    font-size: 12px;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+  }
+
+  .relation-card-meta {
+    gap: 6px;
+    font-size: 10px;
+  }
+}
+
+@media (min-width: 440px) and (max-width: 640px) {
+  .relations-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Folding & Expanding Relations
+══════════════════════════════════════════════════════ */
+
+.relation-card-hide-desktop {
+  display: flex;
+}
+
+.relation-card-hide-mobile {
+  display: flex;
+}
+
+@media (min-width: 641px) {
+  .relations-cards-grid:not(.is-expanded) .relation-card-hide-desktop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .relations-cards-grid:not(.is-expanded) .relation-card-hide-mobile {
+    display: none !important;
+  }
+
+  .relations-toggle-wrap.has-max-6 {
+    display: none !important;
+  }
+}
+
+.relations-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.relations-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--radius-medium);
+  transition: all var(--transition-fast);
+}
+
+.relations-cards-grid.is-expanded .relation-card {
+  animation: relationCardFadeIn 0.25s ease-out;
+}
+
+@keyframes relationCardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   Franchise Editing & Renaming Controls
+══════════════════════════════════════════════════════ */
+
+.btn-franchise-edit {
+  background: none;
+  border: 1px solid var(--border-control);
+  color: var(--accent-primary);
+  border-radius: var(--radius-small);
+  padding: 3px 8px;
+  font-size: 12px;
+  font-family: var(--font-family);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all var(--transition-fast);
+}
+
+.btn-franchise-edit:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+}
+
+.btn-franchise-merge {
+  background: none;
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  border-radius: var(--radius-small);
+  padding: 3px 8px;
+  font-size: 12px;
+  font-family: var(--font-family);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all var(--transition-fast);
+}
+
+.btn-franchise-merge:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.btn-franchise-delete {
+  font-weight: 500;
+}
+
+.franchise-merge-inline-box {
+  flex-wrap: wrap;
+}
+
+.franchise-rename-inline-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-medium);
+}
+
+.franchise-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.franchise-title-edit-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-small);
+  display: inline-flex;
+  align-items: center;
+  transition: all var(--transition-fast);
+}
+
+.franchise-title-edit-btn:hover {
+  color: var(--accent-primary);
+  background: var(--bg-control-hover);
+}

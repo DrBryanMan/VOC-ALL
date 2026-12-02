@@ -1,0 +1,131 @@
+/* Design System Tokens */
+:root {
+  /* Typography */
+  --font-family: 'Montserrat', "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-display: 'Montserrat', "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --font-family-mono: 'DM Mono', monospace;
+  --font-size-caption: 12px;
+  --font-size-body: 14px;
+  --font-size-subheading: 16px;
+  --font-size-title: 20px;
+  --font-size-subtitle: 28px;
+  --font-size-headline: 36px;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+
+  /* Corner Radius */
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+  --radius-xlarge: 16px;
+  --radius-circle: 50%;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.1, 0.9, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.1, 0.9, 0.2, 1);
+
+  /* Accent Palette */
+  --accent-primary: #0078d4;
+  --accent-secondary: #005a9e;
+  --accent-light: #2b88d8;
+  --accent-bg-subtle: rgba(0, 120, 212, 0.1);
+  --accent-border: rgba(0, 120, 212, 0.3);
+
+  /* Z-Index Scale */
+  --z-dropdown: 100;
+  --z-overlay: 500;
+  --z-sticky: 900;
+  --z-navbar: 1000;
+  --z-drawer: 1100;
+  --z-drawer-panel: 1200;
+  --z-popover: 2000;
+  --z-toast: 10000;
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: #f3f3f3;
+  --bg-mica: rgba(243, 243, 243, 0.85);
+  --bg-acrylic: rgba(255, 255, 255, 0.7);
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9f9f9;
+  --bg-card-secondary: #fbfbfb;
+  --bg-control: #fdfdfd;
+  --bg-control-hover: #f5f5f5;
+  --bg-control-active: #ececec;
+
+  --text-primary: #1c1c1c;
+  --text-secondary: #5c5c5c;
+  --text-tertiary: #878787;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-card: rgba(0, 0, 0, 0.08);
+  --border-control: rgba(0, 0, 0, 0.12);
+  --border-control-hover: rgba(0, 0, 0, 0.2);
+
+  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover: 0 6px 12px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.12);
+  --shadow-flyout: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 16px 36px rgba(0, 0, 0, 0.2);
+
+  --badge-green-bg: #dff6dd;
+  --badge-green-text: #107c10;
+  --badge-blue-bg: #e1dfdd;
+  --badge-blue-text: #0078d4;
+  --badge-yellow-bg: #fff4ce;
+  --badge-yellow-text: #795b00;
+  --badge-red-bg: #fde7e9;
+  --badge-red-text: #a80000;
+
+  /* Scrollbar */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: var(--accent-primary);
+  --scrollbar-thumb-hover: var(--accent-secondary);
+  --scrollbar-thumb-active: #004578;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-app: #202020;
+  --bg-mica: rgba(32, 32, 32, 0.85);
+  --bg-acrylic: rgba(44, 44, 44, 0.75);
+  --bg-card: #2b2b2b;
+  --bg-card-hover: #323232;
+  --bg-card-secondary: #242424;
+  --bg-control: #2e2e2e;
+  --bg-control-hover: #383838;
+  --bg-control-active: #282828;
+
+  --text-primary: #ffffff;
+  --text-secondary: #cccccc;
+  --text-tertiary: #999999;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-card: rgba(255, 255, 255, 0.08);
+  --border-control: rgba(255, 255, 255, 0.12);
+  --border-control-hover: rgba(255, 255, 255, 0.2);
+
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-card-hover: 0 8px 16px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-flyout: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.7);
+
+  --badge-green-bg: rgba(16, 124, 16, 0.2);
+  --badge-green-text: #6ccb5f;
+  --badge-blue-bg: rgba(0, 120, 212, 0.2);
+  --badge-blue-text: #4cc2ff;
+  --badge-yellow-bg: rgba(255, 185, 0, 0.2);
+  --badge-yellow-text: #fce100;
+  --badge-red-bg: rgba(216, 59, 1, 0.2);
+  --badge-red-text: #ff6b6b;
+
+  /* Scrollbar */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: var(--accent-primary);
+  --scrollbar-thumb-hover: var(--accent-light);
+  --scrollbar-thumb-active: #60cdff;
+}

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>VOC-ALL | Каталоґ українського фандабу</title>
+  <meta name="description" content="Каталоґ українського фандабу: аніме-тайтли, релізи озвучення та субтитрів, команди й актори.">
+  <meta name="theme-color" content="#0078d4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VOC-ALL">
+  <meta property="og:title" content="VOC-ALL | Каталоґ українського фандабу">
+  <meta property="og:description" content="Каталоґ українського фандабу: аніме-тайтли, релізи озвучення та субтитрів, команди й актори.">
+  <meta property="og:image" content="/assets/icon.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+
+  <!-- Google Fonts: Montserrat (text) & DM Mono (numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Montserrat:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <linearGradient id="vocBrandBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1a92ef" />
+        <stop offset="55%" stop-color="#0078d4" />
+        <stop offset="100%" stop-color="#00539c" />
+      </linearGradient>
+      <linearGradient id="vocBrandWave" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#9be5ff" />
+        <stop offset="100%" stop-color="#4cc2ff" />
+      </linearGradient>
+    </defs>
+    <symbol id="voc-brand-mark" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" fill="url(#vocBrandBg)" />
+      <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.6" />
+      <rect x="4.6" y="12.25" width="2.4" height="7.5" rx="1.2" fill="url(#vocBrandWave)" opacity="0.95" />
+      <rect x="25" y="10.75" width="2.4" height="10.5" rx="1.2" fill="url(#vocBrandWave)" opacity="0.95" />
+      <rect x="14.8" y="8" width="2.4" height="5.75" rx="1.2" fill="url(#vocBrandWave)" />
+      <path d="M9.4 9.6 L16 23.25 L22.6 9.6" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+  </svg>
+
+  <!-- Main Navigation Bar -->
+  <nav class="ui-navbar">
+    <div class="navbar-container">
+      <div class="nav-left">
+        <a href="#/" class="nav-logo" title="На головну">
+          <svg class="nav-logo-mark" width="28" height="28" aria-hidden="true"><use href="#voc-brand-mark"></use></svg>
+          <span class="nav-logo-wordmark"><span class="nav-logo-voc">VOC</span><span class="nav-logo-sep">-</span><span class="nav-logo-all">ALL</span></span>
+        </a>
+      </div>
+
+      <div class="nav-links">
+        <!-- Dropdown "Каталоґ" -->
+        <div class="nav-dropdown" id="catalogNavDropdown">
+          <button class="nav-link nav-dropdown-btn" id="catalogDropdownBtn">
+            <i class="bi bi-grid-fill"></i>
+            <span>Каталоґ</span>
+            <i class="bi bi-chevron-down nav-dropdown-arrow"></i>
+          </button>
+          <div class="nav-dropdown-content">
+            <a href="#/animes" class="nav-dropdown-link" data-route="animes">
+              <div class="nav-dropdown-icon"><i class="bi bi-card-heading"></i></div>
+              <div class="nav-dropdown-text">
+                <span class="nav-dropdown-title">Аніме</span>
+                <span class="nav-dropdown-desc">Каталоґ тайтлів з постерами та рейтингами</span>
+              </div>
+            </a>
+            <a href="#/releases" class="nav-dropdown-link" data-route="releases">
+              <div class="nav-dropdown-icon"><i class="bi bi-collection-play"></i></div>
+              <div class="nav-dropdown-text">
+                <span class="nav-dropdown-title">Релізи</span>
+                <span class="nav-dropdown-desc">Озвучення, субтитри та роздачі</span>
+              </div>
+            </a>
+            <a href="#/teams" class="nav-dropdown-link" data-route="teams">
+              <div class="nav-dropdown-icon"><i class="bi bi-people"></i></div>
+              <div class="nav-dropdown-text">
+                <span class="nav-dropdown-title">Команди</span>
+                <span class="nav-dropdown-desc">Фандаб та фансаб спільноти</span>
+              </div>
+            </a>
+            <a href="#/people" class="nav-dropdown-link" data-route="people">
+              <div class="nav-dropdown-icon"><i class="bi bi-person"></i></div>
+              <div class="nav-dropdown-text">
+                <span class="nav-dropdown-title">Люди</span>
+                <span class="nav-dropdown-desc">Актори озвучення та перекладачі</span>
+              </div>
+            </a>
+            <a href="#/posters" class="nav-dropdown-link" data-route="posters">
+              <div class="nav-dropdown-icon"><i class="bi bi-images"></i></div>
+              <div class="nav-dropdown-text">
+                <span class="nav-dropdown-title">Постери</span>
+                <span class="nav-dropdown-desc">Локалізовані та авторські постери</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <a href="#/posters" class="nav-link" data-route="posters">
+          <i class="bi bi-images"></i>
+          <span>Постери</span>
+        </a>
+
+        <a href="#/updates" class="nav-link" data-route="updates">
+          <i class="bi bi-calendar3-event"></i>
+          <span>Оновлення</span>
+        </a>
+      </div>
+
+      <div class="nav-right">
+        <button id="openSearchBtn" class="ui-btn" title="Швидкий пошук (Ctrl+K або /)">
+          <i class="bi bi-search"></i>
+          <span class="nav-search-label">Пошук...</span>
+          <kbd class="nav-search-kbd">Ctrl+K</kbd>
+        </button>
+
+        <button id="randomNavBtn" class="ui-btn icon-only" title="Випадковий вибір (🎲)">
+          <i class="bi bi-dice-5"></i>
+        </button>
+
+        <a href="#/bookmarks" id="navBookmarksBtn" class="ui-btn icon-only nav-bookmarks-btn" data-route="bookmarks" title="Мої закладки">
+          <i class="bi bi-bookmarks"></i>
+          <span id="navBookmarksBadge" class="nav-bookmarks-badge" hidden>0</span>
+        </a>
+
+        <button id="fallbackModalBtn" class="ui-btn icon-only" title="JSON фолбек бази даних">
+          <i class="bi bi-database-down"></i>
+        </button>
+
+        <button id="themeSwitchBtn" class="ui-btn icon-only" title="Змінити тему">
+          <i class="bi bi-sun"></i>
+        </button>
+
+        <button id="adminBtn" class="ui-btn icon-only" title="Панель адміністратора">
+          <i class="bi bi-shield-lock"></i>
+        </button>
+
+        <button id="mobileNavToggleBtn" class="ui-btn icon-only nav-mobile-toggle" aria-label="Відкрити навігаційне меню" aria-expanded="false">
+          <i class="bi bi-list"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer & Backdrop -->
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop"></div>
+  <aside id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Мобільне меню" aria-hidden="true">
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-logo">
+        <svg class="nav-logo-mark" width="28" height="28" aria-hidden="true"><use href="#voc-brand-mark"></use></svg>
+        <span class="nav-logo-wordmark"><span class="nav-logo-voc">VOC</span><span class="nav-logo-sep">-</span><span class="nav-logo-all">ALL</span></span>
+      </div>
+      <button id="mobileNavCloseBtn" class="ui-btn icon-only" aria-label="Закрити меню">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="mobile-nav-body">
+      <div class="mobile-nav-section-title">Каталоґи</div>
+      <a href="#/animes" class="mobile-nav-link" data-route="animes">
+        <div class="mobile-nav-link-icon"><i class="bi bi-card-heading"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Аніме</span>
+          <span class="mobile-nav-link-desc">Каталоґ тайтлів з постерами</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+      <a href="#/releases" class="mobile-nav-link" data-route="releases">
+        <div class="mobile-nav-link-icon"><i class="bi bi-collection-play"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Релізи</span>
+          <span class="mobile-nav-link-desc">Озвучення та субтитри</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+      <a href="#/teams" class="mobile-nav-link" data-route="teams">
+        <div class="mobile-nav-link-icon"><i class="bi bi-people"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Команди</span>
+          <span class="mobile-nav-link-desc">Фандаб та фансаб спільноти</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+      <a href="#/people" class="mobile-nav-link" data-route="people">
+        <div class="mobile-nav-link-icon"><i class="bi bi-person"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Люди</span>
+          <span class="mobile-nav-link-desc">Актори озвучення та перекладачі</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+      <a href="#/posters" class="mobile-nav-link" data-route="posters">
+        <div class="mobile-nav-link-icon"><i class="bi bi-images"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Постери</span>
+          <span class="mobile-nav-link-desc">Локалізовані та авторські постери</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+
+      <div class="mobile-nav-section-title">Розділи</div>
+      <a href="#/updates" class="mobile-nav-link" data-route="updates">
+        <div class="mobile-nav-link-icon"><i class="bi bi-calendar3-event"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Оновлення</span>
+          <span class="mobile-nav-link-desc">Календар подій та новинки</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+      <a href="#/bookmarks" class="mobile-nav-link" data-route="bookmarks">
+        <div class="mobile-nav-link-icon"><i class="bi bi-bookmarks"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Мої закладки</span>
+          <span class="mobile-nav-link-desc">Списки перегляду та обране</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </a>
+
+      <div class="mobile-nav-section-title">Інструменти</div>
+      <button type="button" class="mobile-nav-link" id="mobileFallbackBtn">
+        <div class="mobile-nav-link-icon"><i class="bi bi-database-check"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">JSON фолбек БД</span>
+          <span class="mobile-nav-link-desc">Резервні копії та автономна робота</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </button>
+      <button type="button" class="mobile-nav-link" id="mobileThemeSwitchBtn">
+        <div class="mobile-nav-link-icon"><i class="bi bi-sun"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Тема оформлення</span>
+          <span class="mobile-nav-link-desc" id="mobileThemeDesc">Змінити тему</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </button>
+      <button type="button" class="mobile-nav-link" id="mobileAdminBtn">
+        <div class="mobile-nav-link-icon"><i class="bi bi-shield-lock"></i></div>
+        <div class="mobile-nav-link-content">
+          <span class="mobile-nav-link-title">Адмінка</span>
+          <span class="mobile-nav-link-desc">Панель адміністратора</span>
+        </div>
+        <i class="bi bi-chevron-right mobile-nav-link-arrow"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main App View Container -->
+  <main id="app">
+    <div class="ui-spinner spinner-center"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="ui-footer">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="https://t.me/cprcatalog" target="_blank" rel="noopener" class="footer-link">
+          <i class="bi bi-telegram"></i> Telegram
+        </a>
+        <span>•</span>
+        <a href="https://github.com/DrBryanMan/CPRcatalog" target="_blank" rel="noopener noreferrer" class="footer-link">
+          <i class="bi bi-github"></i> GitHub (старий)
+        </a>
+        <span>•</span>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="footer-link">
+          <i class="bi bi-code-slash"></i> API Docs
+        </a>
+        <span>•</span>
+        <button type="button" class="footer-link footer-btn-link" id="footerFallbackBtn">
+          <i class="bi bi-database-down"></i> JSON фолбек
+        </button>
+      </div>
+      <div>
+        <span>© 2024-2026 Центр Прийняття Рішень / CPR</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main Application Script -->
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

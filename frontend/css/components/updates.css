@@ -1,0 +1,707 @@
+/* Updates and Release Calendar View Styles (CPRcatalog Concept) */
+
+.updates-page,
+.updates-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ══════════════════════════════════════════════════════
+   1. PAGE HEADER & MODE TABS
+══════════════════════════════════════════════════════ */
+.updates-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "eyebrow filter"
+    "title   tabs";
+  column-gap: 16px;
+  row-gap: 6px;
+  align-items: center;
+}
+
+.updates-eyebrow {
+  font-size: var(--font-size-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.updates-title {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.updates-header > .updates-eyebrow {
+  grid-area: eyebrow;
+}
+
+.updates-header > .updates-title {
+  grid-area: title;
+  margin-block-start: 0;
+}
+
+.updates-active-filter-label {
+  grid-area: filter;
+  justify-self: end;
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  text-align: end;
+  max-inline-size: 460px;
+}
+
+/* View Mode Switcher Tabs */
+.updates-mode-tabs {
+  grid-area: tabs;
+  justify-self: end;
+  display: inline-flex;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  background-color: var(--bg-card);
+  padding: 4px;
+  border-radius: var(--radius-large);
+  border: 1px solid var(--border-control);
+  gap: 4px;
+}
+
+.updates-mode-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.updates-mode-tab:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-card-secondary);
+}
+
+.updates-mode-tab:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.updates-mode-tab.is-active,
+.updates-mode-tab[aria-selected="true"] {
+  color: var(--text-primary);
+  background-color: var(--bg-control-active);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  .updates-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow"
+      "title"
+      "filter"
+      "tabs";
+    row-gap: 6px;
+  }
+
+  .updates-active-filter-label {
+    justify-self: start;
+    text-align: start;
+    max-inline-size: none;
+  }
+
+  .updates-mode-tabs {
+    justify-self: start;
+    margin-block-start: 6px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   2. FILTER CONTROLS PANEL
+══════════════════════════════════════════════════════ */
+.updates-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .updates-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.updates-control-card {
+  padding: 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.updates-control-card.is-active {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-card-hover);
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.updates-control-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.updates-control-meta {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.updates-control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.updates-control-actions.split {
+  justify-content: space-between;
+}
+
+.updates-pill {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-card-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.updates-pill:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-bg-subtle);
+  color: var(--accent-primary);
+}
+
+.updates-pill:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.updates-pill.is-active,
+.updates-pill[aria-selected="true"] {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-weight: 600;
+}
+
+.updates-pill:disabled, .updates-pill.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.updates-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.updates-select {
+  padding: 7px 28px 7px 12px;
+  border-radius: var(--radius-medium);
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-card-secondary);
+  color: var(--text-primary);
+  font-size: var(--font-size-caption);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.updates-select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--text-secondary);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════
+   3. STAT CARDS SUMMARY
+══════════════════════════════════════════════════════ */
+.updates-stats-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.updates-stats-grid.grid-four {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.updates-stats-grid.grid-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.updates-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+}
+
+.updates-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-medium);
+  background: var(--accent-bg-subtle);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.updates-stat-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.updates-stat-label {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.updates-stat-value {
+  font-family: var(--font-family-mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+/* ══════════════════════════════════════════════════════
+   4. GENERAL STATS & PRODUCTIVITY TABLE
+══════════════════════════════════════════════════════ */
+.updates-general-stats-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.updates-toggle-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.updates-stats-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.updates-stats-toggle-btn:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-bg-subtle);
+  color: var(--accent-primary);
+}
+
+.updates-stats-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.updates-general-stats-card {
+  padding: 20px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xlarge);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.updates-general-stats-card[hidden] {
+  display: none !important;
+}
+
+.updates-general-stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.updates-general-stats-tabs {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.updates-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-large);
+  border: 1px solid var(--border-subtle);
+}
+
+.updates-stats-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.updates-stats-table th,
+.updates-stats-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--font-size-body);
+}
+
+.updates-stats-table thead th {
+  background-color: var(--bg-card-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.updates-stats-table tbody tr:hover {
+  background-color: var(--bg-card-hover);
+}
+
+.updates-stats-table td.mono-cell {
+  font-family: var(--font-family-mono);
+}
+
+.updates-growth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+}
+
+.updates-growth-badge.positive {
+  background-color: var(--badge-green-bg);
+  color: var(--badge-green-text);
+}
+
+.updates-growth-badge.negative {
+  background-color: var(--badge-red-bg);
+  color: var(--badge-red-text);
+}
+
+.updates-growth-badge.neutral {
+  background-color: var(--bg-control);
+  color: var(--text-secondary);
+}
+
+.updates-growth-badge.pending {
+  background-color: var(--badge-yellow-bg);
+  color: var(--badge-yellow-text);
+}
+
+/* ══════════════════════════════════════════════════════
+   5. DAY-BY-DAY TIMELINE CALENDAR
+══════════════════════════════════════════════════════ */
+.updates-timeline-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.updates-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.updates-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.updates-day-date {
+  font-family: var(--font-family-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.updates-day-count {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+}
+
+.updates-day-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Anime Card in Timeline */
+.updates-anime-card {
+  padding: 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xlarge);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .updates-anime-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.updates-anime-poster-link {
+  display: block;
+  width: 100px;
+  height: 142px;
+  border-radius: var(--radius-medium);
+  overflow: clip;
+  background: var(--bg-card-secondary);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast);
+  flex-shrink: 0;
+}
+
+a.updates-anime-poster-link:hover {
+  transform: scale(1.02);
+}
+
+.updates-anime-poster-link:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.updates-anime-poster-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.updates-anime-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.updates-anime-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.updates-anime-title-link {
+  align-self: flex-start;
+  text-align: left;
+  text-decoration: none;
+  font-family: var(--font-family-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color var(--transition-fast);
+}
+
+a.updates-anime-title-link:hover {
+  color: var(--accent-primary);
+}
+
+.updates-anime-title-link:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}
+
+.updates-anime-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.updates-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-small);
+  background-color: var(--bg-card-secondary);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+}
+
+/* Release Rows within Anime Card */
+.updates-release-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.updates-release-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius-medium);
+  background-color: var(--bg-card-secondary);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  color: inherit;
+  transition: all var(--transition-fast);
+}
+
+.updates-release-row:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--accent-border);
+  transform: translateX(3px);
+}
+
+.updates-release-row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.updates-release-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.updates-release-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.updates-release-badge.start {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
+}
+
+.updates-release-badge.end {
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-text);
+}
+
+.updates-release-badge.instant {
+  background: rgba(135, 100, 184, 0.2);
+  color: #b180f0;
+}
+
+.updates-release-teams {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.updates-release-team-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.updates-release-team-item.is-empty {
+  color: var(--text-tertiary);
+}
+
+.updates-release-team-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+}
+
+.updates-release-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.updates-release-episodes {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  padding: 3px 8px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-subtle);
+}
+
+.updates-release-arrow {
+  color: var(--text-tertiary);
+  font-size: 0.9rem;
+}
+
+@media (forced-colors: active) {
+  .updates-mode-tab[aria-selected="true"],
+  .updates-pill[aria-selected="true"] {
+    border: 2px solid Highlight;
+  }
+}

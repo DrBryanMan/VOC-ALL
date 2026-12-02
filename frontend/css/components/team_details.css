@@ -1,0 +1,980 @@
+/**
+ * Team Details Component Styles
+ * Catalog-centric view for team releases and profile
+ */
+
+.details-container.team-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+
+.team-hero {
+  position: relative;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-xlarge);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.6s ease;
+}
+
+.team-hero-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.35;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
+}
+
+.team-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.team-hero-banner-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--team-hero-bg, linear-gradient(135deg, rgba(216, 59, 1, 0.25) 0%, rgba(255, 140, 0, 0.12) 100%));
+  z-index: 1;
+  pointer-events: none;
+  transition: background 0.6s ease;
+}
+
+.team-hero-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 32px;
+  padding: 32px;
+  align-items: flex-start;
+}
+
+/* Logo Box & Actions */
+.team-logo-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  width: 180px;
+}
+
+.team-logo-box {
+  width: 180px;
+  height: 180px;
+  border-radius: var(--radius-xlarge);
+  border: 3px solid var(--bg-card);
+  background: var(--bg-card-secondary);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.team-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.team-logo-placeholder {
+  font-size: 64px;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hero Content Info */
+.team-hero-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.team-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-title {
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  font-family: var(--font-family-display);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.team-altname {
+  font-size: var(--font-size-subheading);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-regular);
+  margin: 0;
+}
+
+/* Metadata Strip */
+.team-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.team-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  border: 1px solid var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.team-badge i {
+  font-size: 13px;
+}
+
+.team-badge.status-active {
+  background: var(--badge-green-bg);
+  color: var(--badge-green-text);
+  border-color: transparent;
+}
+
+.team-badge.status-inactive {
+  background: var(--badge-red-bg);
+  color: var(--badge-red-text);
+  border-color: transparent;
+}
+
+.team-badge.status-paused {
+  background: var(--badge-yellow-bg);
+  color: var(--badge-yellow-text);
+  border-color: transparent;
+}
+
+.team-badge.tag-type {
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-text);
+  border-color: transparent;
+}
+
+.team-badge.tag-activity {
+  background: var(--bg-control);
+  border-color: var(--border-control);
+  color: var(--text-primary);
+}
+
+.team-badge.tag-neutral {
+  background: var(--bg-control);
+  border-color: var(--border-control);
+  color: var(--text-secondary);
+}
+
+/* Social & External Links */
+.team-social-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.team-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  border: 1px solid var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+
+.team-social-link:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.team-social-link.telegram:hover {
+  border-color: #24A1DE;
+  color: #24A1DE;
+}
+
+.team-social-link.youtube:hover {
+  border-color: #FF0000;
+  color: #FF0000;
+}
+
+.team-social-link.instagram:hover {
+  border-color: #E1306C;
+  color: #E1306C;
+}
+
+.team-social-link.tiktok:hover {
+  border-color: #00F2FE;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Team Members Section
+   ========================================================================== */
+
+.team-members-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.team-members-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+}
+
+.team-members-title {
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.team-members-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 1200px) {
+  .team-members-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .team-members-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+}
+
+.team-member-chip.is-former {
+  opacity: 0.8;
+  border-style: dashed;
+}
+
+.team-member-chip.is-former:hover {
+  opacity: 1;
+}
+
+.team-member-former-badge {
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold, 600);
+  padding: 1px 5px;
+  border-radius: var(--radius-small);
+  background: rgba(234, 88, 12, 0.12);
+  color: #ea580c;
+  border: 1px solid rgba(234, 88, 12, 0.25);
+  margin-left: 4px;
+  vertical-align: middle;
+  display: inline-block;
+}
+
+[data-theme="dark"] .team-member-former-badge {
+  background: rgba(251, 146, 60, 0.16);
+  color: #fb923c;
+  border-color: rgba(251, 146, 60, 0.3);
+}
+
+.team-member-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.team-member-works-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-caption);
+  color: var(--accent-primary);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.team-member-works-count i {
+  font-size: 11px;
+}
+
+.team-members-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.team-members-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  border: 1px solid var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.team-members-toggle-btn:hover {
+  background: var(--bg-control-hover);
+  color: var(--text-primary);
+  border-color: var(--border-control-hover);
+}
+
+/* ==========================================================================
+   Team Works Catalog Section
+   ========================================================================== */
+
+.team-works-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+
+.team-works-heading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.team-works-heading {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+/* View Mode Segmented Controls */
+.view-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-medium);
+  overflow: hidden;
+  background: var(--bg-control);
+  height: 38px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.view-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.view-mode-btn:hover {
+  background: var(--bg-control-hover);
+  color: var(--text-primary);
+}
+
+.view-mode-btn.active {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+
+
+/* Responsive adjustments */
+@media (max-width: 850px) {
+  .team-hero-body {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .team-logo-box {
+    width: 140px;
+    height: 140px;
+  }
+
+  .team-meta-strip,
+  .team-social-strip {
+    justify-content: center;
+  }
+
+  .team-hero-info {
+    align-items: center;
+  }
+
+  .team-works-heading-wrap {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .details-container.team-page {
+    gap: 20px;
+  }
+
+  .team-hero-body {
+    padding: 18px 14px;
+    gap: 16px;
+  }
+
+  .team-logo-box {
+    width: 120px;
+    height: 120px;
+  }
+
+  .team-title {
+    font-size: 22px;
+  }
+
+  .team-members-card {
+    padding: 14px 12px;
+  }
+}
+
+/* ==========================================================================
+   Status Progress Breakdown Card
+   ========================================================================== */
+
+.team-status-progress-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  padding: 14px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.team-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 12px;
+  width: 100%;
+}
+
+.team-status-bar-seg {
+  height: 100%;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: filter var(--transition-fast), transform var(--transition-fast);
+  outline: none;
+}
+
+.team-status-bar-seg:first-child {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.team-status-bar-seg:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.team-status-bar-seg:hover,
+.team-status-bar-seg:focus-visible {
+  filter: brightness(1.18);
+  transform: scaleY(1.15);
+}
+
+.team-status-bar-seg.is-active {
+  box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--accent-primary);
+  filter: brightness(1.15);
+}
+
+.team-status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  font-size: var(--font-size-caption);
+}
+
+.team-status-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-small);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  outline: none;
+  user-select: none;
+}
+
+.team-status-legend-item:hover,
+.team-status-legend-item:focus-visible {
+  background-color: var(--bg-control-hover);
+  color: var(--text-primary);
+}
+
+.team-status-legend-item.is-active {
+  background-color: var(--bg-control);
+  border-color: var(--border-control-hover);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.team-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.team-status-name {
+  color: inherit;
+}
+
+.team-status-count {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-mono);
+}
+
+.team-status-pct {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-family: var(--font-family-mono);
+}
+
+/* Status Colors */
+.team-status-seg--completed,
+.team-status-dot--completed {
+  background-color: rgba(16, 124, 16, 0.9);
+}
+
+.team-status-seg--in-progress,
+.team-status-dot--in-progress {
+  background-color: #3b82f6;
+}
+
+.team-status-seg--announced,
+.team-status-dot--announced {
+  background-color: #f59e0b;
+}
+
+.team-status-seg--on-hold,
+.team-status-dot--on-hold {
+  background-color: #8b5cf6;
+}
+
+.team-status-seg--dropped,
+.team-status-dot--dropped {
+  background-color: #ef4444;
+}
+
+.team-status-seg--review,
+.team-status-dot--review {
+  background-color: #eab308;
+}
+
+.team-status-seg--subs,
+.team-status-dot--subs {
+  background-color: #10b981;
+}
+
+.team-status-seg--lost,
+.team-status-dot--lost {
+  background-color: #64748b;
+}
+
+.team-status-seg--default,
+.team-status-dot--default {
+  background-color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .team-status-progress-card {
+    padding: 12px 14px;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .team-status-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+    font-size: 11.5px;
+  }
+
+  .team-status-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    justify-content: flex-start;
+  }
+
+  .team-status-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .team-status-count,
+  .team-status-pct {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .team-status-legend {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Former Names Timeline & Era Tabs
+   ========================================================================== */
+
+.team-former-names-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+
+.team-former-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-medium);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  border: 1px dashed var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--transition-fast);
+  outline: none;
+}
+
+.team-former-name-chip:hover,
+.team-former-name-chip:focus-visible {
+  border-style: solid;
+  border-color: var(--accent-primary);
+  background: var(--bg-control-hover);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
+}
+
+.team-former-name-chip i {
+  font-size: 11px;
+  color: var(--accent-primary);
+}
+
+.former-name-chip-logo {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-control);
+}
+
+.team-former-name-chip .former-name-text {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.team-former-name-chip .former-name-date {
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  padding-left: 2px;
+}
+
+.team-era-tabs-container {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  margin-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.team-era-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+
+.team-era-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-medium);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: inherit;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.team-era-tab:hover {
+  background: var(--bg-control-hover);
+  color: var(--text-primary);
+}
+
+.team-era-tab.is-active {
+  background: var(--bg-control);
+  border-color: var(--border-control);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.team-era-tab .era-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-small);
+  background: var(--bg-card-secondary);
+  font-size: 11px;
+  font-family: var(--font-family-mono);
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.team-era-tab.is-active .era-tab-count {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+/* ==========================================================================
+   Team Relations in Hero Section
+   ========================================================================== */
+
+.team-hero-relations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.team-hero-relations .team-relation-item {
+  display: flex;
+  flex: 1 1 300px;
+  max-width: 460px;
+  min-width: 260px;
+}
+
+.team-relation-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-large);
+  text-decoration: none;
+  color: inherit;
+  width: 100%;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.team-relation-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  background: var(--bg-control-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.team-relation-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-medium);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.team-relation-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.team-relation-avatar i {
+  font-size: 20px;
+  color: var(--text-tertiary);
+}
+
+.team-relation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.team-relation-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.team-relation-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius-small);
+  background: var(--accent-bg-subtle, rgba(0, 120, 212, 0.12));
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-border, rgba(0, 120, 212, 0.25));
+}
+
+.team-relation-chip.is-parent .team-relation-role-badge {
+  background: rgba(135, 100, 184, 0.12);
+  color: #9b72cf;
+  border: 1px solid rgba(135, 100, 184, 0.25);
+}
+
+.team-relation-chip.is-child .team-relation-role-badge {
+  background: var(--accent-bg-subtle, rgba(0, 120, 212, 0.12));
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-border, rgba(0, 120, 212, 0.25));
+}
+
+.team-relation-date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-family: var(--font-family-mono);
+}
+
+.team-relation-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-relation-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+@media (max-width: 768px) {
+  .team-hero-relations .team-relation-item {
+    max-width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+}
+
+

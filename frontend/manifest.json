@@ -1,0 +1,19 @@
+{
+  "name": "VOC-ALL — Каталоґ українського фандабу",
+  "short_name": "VOC-ALL",
+  "description": "Каталоґ українського фандабу, фансабу, озвучень, команд та акторів",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#202020",
+  "theme_color": "#0078d4",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
