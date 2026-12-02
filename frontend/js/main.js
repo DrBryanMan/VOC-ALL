@@ -24,7 +24,8 @@ import { initRandomModal } from './components/randomModal.js';
 import { initMonthEventsModal } from './components/monthEventsModal.js';
 import { initQuickActions } from './components/quickViewModal.js';
 import { initFallbackModal, openFallbackModal } from './components/fallbackModal.js';
-import { syncFallbackCache } from './helpers/fallbackClient.js';
+import { setOfflineMode, syncFallbackCache } from './helpers/fallbackClient.js';
+import { APP_BASE_PATH, isStaticFallbackHost, withBase } from './helpers/basePath.js';
 import { getBookmarksCount } from './helpers/bookmarksStore.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -208,16 +209,22 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Normalize clean SSR share URLs (e.g. /anime/42 -> #/anime/42) when hash is absent
-  if (!window.location.hash && window.location.pathname && window.location.pathname !== '/') {
-    const cleanPath = window.location.pathname;
-    if (/^\/(anime|release|team|person|people|animes|releases|teams|posters|updates|bookmarks|admin)(\/|$)/.test(cleanPath)) {
-      window.location.hash = `#${cleanPath}${window.location.search || ''}`;
+  if (!window.location.hash && window.location.pathname) {
+    const relPath = APP_BASE_PATH !== '/' && window.location.pathname.startsWith(APP_BASE_PATH)
+      ? `/${window.location.pathname.slice(APP_BASE_PATH.length)}`
+      : window.location.pathname;
+    if (relPath && relPath !== '/' && /^\/(anime|release|team|person|people|animes|releases|teams|posters|updates|bookmarks|admin)(\/|$)/.test(relPath)) {
+      window.location.hash = `#${relPath}${window.location.search || ''}`;
     }
+  }
+
+  if (isStaticFallbackHost()) {
+    setOfflineMode(true);
   }
 
   // Register Service Worker for offline shell caching & warm up fallback JSON cache
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register(withBase('sw.js')).catch(() => {});
   }
 
   const scheduleFallbackCacheSync = () => {

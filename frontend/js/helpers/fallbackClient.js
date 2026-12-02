@@ -13,22 +13,23 @@ import {
   getReleaseVoiceCount,
   normalizeDubTag,
 } from './metaOptions.js';
+import { isStaticFallbackHost, withBase } from './basePath.js';
 
 const FALLBACK_CACHE_NAME = 'voc-all-fallback-v1';
 
 const SECTIONS = {
-  releases: '/data/fallback/releases_fallback.json',
-  anime: '/data/fallback/anime_fallback.json',
-  teams: '/data/fallback/teams_fallback.json',
-  people: '/data/fallback/people_fallback.json',
-  posters: '/data/fallback/posters_fallback.json',
-  stats: '/data/fallback/stats_fallback.json',
-  search_index: '/data/fallback/search_index_fallback.json',
+  releases: withBase('data/fallback/releases_fallback.json'),
+  anime: withBase('data/fallback/anime_fallback.json'),
+  teams: withBase('data/fallback/teams_fallback.json'),
+  people: withBase('data/fallback/people_fallback.json'),
+  posters: withBase('data/fallback/posters_fallback.json'),
+  stats: withBase('data/fallback/stats_fallback.json'),
+  search_index: withBase('data/fallback/search_index_fallback.json'),
 };
 
 const cache = {};
 const inFlight = new Map();
-let isOffline = false;
+let isOffline = isStaticFallbackHost();
 const listeners = new Set();
 
 export function isOfflineMode() {
@@ -39,6 +40,8 @@ export function setOfflineMode(value) {
   if (isOffline !== value) {
     isOffline = value;
     listeners.forEach((fn) => fn(isOffline));
+    updateOfflinePillUi();
+  } else if (value) {
     updateOfflinePillUi();
   }
 }
@@ -153,7 +156,7 @@ export async function syncFallbackCache(sectionOrSections = 'all', { force = fal
   if (typeof window !== 'undefined' && !window.location.protocol.startsWith('http')) {
     return { synced: [], skipped: [] };
   }
-  if (!force && isOffline) {
+  if (!force && isOffline && !isStaticFallbackHost()) {
     return { synced: [], skipped: [] };
   }
 
@@ -185,7 +188,7 @@ export async function syncFallbackCache(sectionOrSections = 'all', { force = fal
   }
 
   for (const sec of targets) {
-    if (!force && isOffline) break;
+    if (!force && isOffline && !isStaticFallbackHost()) break;
     const url = SECTIONS[sec];
     try {
       const cached = await fallbackCache.match(url);

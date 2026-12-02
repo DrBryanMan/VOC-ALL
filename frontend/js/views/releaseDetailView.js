@@ -19,6 +19,7 @@ import {
   openPostersGalleryModal,
   RELATION_TYPE_LABELS,
   applyPosterAmbientShadow,
+  resolvePosterUrl,
 } from './detailsUtils.js';
 import {
   getWebsiteLabelFromUrl,
@@ -38,30 +39,16 @@ export async function renderReleaseDetailView(params, query = {}, context = {}) 
     const rel = await Api.getReleaseDetail(params.id);
     if (context?.isStale?.()) return;
     const isAdmin = isAdminAuthenticated();
-    const anime = rel.anime_title || null;
+    const anime = rel.anime_title || rel.anime_titles?.[0] || null;
     const animeTitles = rel.anime_titles?.length ? rel.anime_titles : (anime ? [anime] : []);
     const coverUrl = anime?.cover || '';
     const posterList = rel.posters || [];
 
-    let posterUrl = '';
-    if (rel.poster) {
-      posterUrl = rel.poster.startsWith('http://') || rel.poster.startsWith('https://') || rel.poster.startsWith('/')
-        ? rel.poster
-        : `/images/${rel.poster}`;
-    } else if (posterList.length > 0 && posterList[0].file_path) {
-      const pPath = posterList[0].file_path;
-      posterUrl = pPath.startsWith('http://') || pPath.startsWith('https://') || pPath.startsWith('/')
-        ? pPath
-        : `/images/${pPath}`;
-    } else if (anime?.poster) {
-      posterUrl = anime.poster.startsWith('http://') || anime.poster.startsWith('https://') || anime.poster.startsWith('/')
-        ? anime.poster
-        : `/images/${anime.poster}`;
-    } else if (anime?.hikka_poster) {
-      posterUrl = anime.hikka_poster;
-    } else if (anime?.cover) {
-      posterUrl = anime.cover;
-    }
+    const posterUrl = resolvePosterUrl(rel.poster, '')
+      || resolvePosterUrl(posterList.length > 0 ? posterList[0].file_path : '', '')
+      || resolvePosterUrl(anime?.poster, '')
+      || resolvePosterUrl(anime?.hikka_poster, '')
+      || resolvePosterUrl(anime?.cover, '');
 
     // Badges Data Preparation
     const isPseudo = !!rel.is_pseudo_dropped;

@@ -111,8 +111,10 @@ export async function renderAnimeDetailView(params, query = {}, context = {}) {
     if (context?.isStale?.()) return;
 
     const posterList = anime.posters || [];
-    const rawPoster = anime.poster || (posterList.length > 0 ? posterList[0].file_path : '') || anime.hikka_poster || anime.cover || '';
-    const posterUrl = resolvePosterUrl(rawPoster, '');
+    const posterUrl = resolvePosterUrl(anime.poster, '')
+      || resolvePosterUrl(posterList.length > 0 ? posterList[0].file_path : '', '')
+      || resolvePosterUrl(anime.hikka_poster, '')
+      || resolvePosterUrl(anime.cover, '');
     const coverUrl = anime.cover || '';
 
     // Badges Data Preparation

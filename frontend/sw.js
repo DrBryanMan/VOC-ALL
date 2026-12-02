@@ -1,23 +1,36 @@
-const SHELL_CACHE = 'voc-all-shell-v3';
+const SHELL_CACHE = 'voc-all-shell-v4';
 const FALLBACK_CACHE = 'voc-all-fallback-v1';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, FALLBACK_CACHE]);
 
-const SHELL_ASSETS = [
-  '/',
-  '/manifest.json',
-  '/assets/icon.svg',
-  '/css/main.css',
-  '/css/tokens.css',
-  '/css/base.css',
-  '/js/main.js',
-  '/js/router.js',
-  '/js/api.js',
-  '/js/helpers/fallbackClient.js',
-];
+function getScopePath() {
+  try {
+    const p = new URL(self.registration.scope).pathname;
+    return p.endsWith('/') ? p : `${p}/`;
+  } catch {
+    return '/';
+  }
+}
+
+function getShellAssets() {
+  const base = getScopePath();
+  return [
+    base,
+    `${base}manifest.json`,
+    `${base}assets/icon.svg`,
+    `${base}css/main.css`,
+    `${base}css/tokens.css`,
+    `${base}css/base.css`,
+    `${base}js/main.js`,
+    `${base}js/router.js`,
+    `${base}js/api.js`,
+    `${base}js/helpers/basePath.js`,
+    `${base}js/helpers/fallbackClient.js`,
+  ];
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => undefined)
+    caches.open(SHELL_CACHE).then((cache) => cache.addAll(getShellAssets())).catch(() => undefined)
   );
   self.skipWaiting();
 });
@@ -38,13 +51,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  const base = getScopePath();
+  const relPath = url.pathname.startsWith(base)
+    ? `/${url.pathname.slice(base.length)}`
+    : url.pathname;
+
   // Never cache admin or mutating endpoints; API is network-only
-  if (url.pathname.startsWith('/api/')) {
+  if (relPath.startsWith('/api/')) {
     return;
   }
 
   // Fallback JSON files: network-first with persistent cache backup
-  if (url.pathname.startsWith('/data/fallback/')) {
+  if (relPath.startsWith('/data/fallback/')) {
     event.respondWith(
       (async () => {
         const fallbackCache = await caches.open(FALLBACK_CACHE);
@@ -78,11 +96,12 @@ self.addEventListener('fetch', (event) => {
   // Static shell assets & styles/scripts: stale-while-revalidate
   if (
     request.mode === 'navigate'
-    || url.pathname === '/'
-    || url.pathname === '/manifest.json'
-    || url.pathname.startsWith('/css/')
-    || url.pathname.startsWith('/js/')
-    || url.pathname.startsWith('/assets/')
+    || relPath === '/'
+    || relPath === '/index.html'
+    || relPath === '/manifest.json'
+    || relPath.startsWith('/css/')
+    || relPath.startsWith('/js/')
+    || relPath.startsWith('/assets/')
   ) {
     event.respondWith(
       caches.open(SHELL_CACHE).then(async (cache) => {
@@ -97,7 +116,7 @@ self.addEventListener('fetch', (event) => {
           .catch(async () => {
             if (cached) return cached;
             if (request.mode === 'navigate') {
-              const shellIndex = await cache.match('/');
+              const shellIndex = await cache.match(base) || await cache.match(`${base}index.html`);
               if (shellIndex) return shellIndex;
             }
             return Response.error();

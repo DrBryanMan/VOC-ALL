@@ -1,0 +1,80 @@
+name: Deploy Fallback Site to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble static fallback site
+        run: |
+          rm -rf _site
+          mkdir -p _site/data/fallback _site/images
+
+          cp -r frontend/. _site/
+          cp -r data/fallback/. _site/data/fallback/
+          cp -r images/. _site/images/
+          touch _site/.nojekyll
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+
+          index_path = Path("_site/index.html")
+          html = index_path.read_text(encoding="utf-8")
+          html = html.replace('content="/assets/icon.svg"', 'content="./assets/icon.svg"')
+          html = html.replace('href="/manifest.json"', 'href="./manifest.json"')
+          html = html.replace('href="/assets/icon.svg"', 'href="./assets/icon.svg"')
+          html = html.replace('href="/css/main.css"', 'href="./css/main.css"')
+          html = html.replace('src="/js/main.js"', 'src="./js/main.js"')
+          html = html.replace(
+              '<meta name="color-scheme" content="light dark">',
+              '<meta name="color-scheme" content="light dark">\n  <meta name="voc-static-fallback" content="1">',
+              1,
+          )
+          index_path.write_text(html, encoding="utf-8")
+          Path("_site/404.html").write_text(html, encoding="utf-8")
+
+          manifest_path = Path("_site/manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          manifest["start_url"] = "./"
+          manifest["scope"] = "./"
+          for icon in manifest.get("icons", []):
+              if isinstance(icon.get("src"), str) and icon["src"].startswith("/"):
+                  icon["src"] = "." + icon["src"]
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+          PY
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

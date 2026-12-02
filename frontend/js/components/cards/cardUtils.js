@@ -4,6 +4,7 @@
 
 import { escapeHtml } from '../../helpers/html.js';
 import { isBookmarked } from '../../helpers/bookmarksStore.js';
+import { isExcludedLocalPoster, isStaticFallbackHost, withBase } from '../../helpers/basePath.js';
 export { escapeHtml };
 
 export function normalizeImagePath(rawPath) {
@@ -13,12 +14,17 @@ export function normalizeImagePath(rawPath) {
   if (
     trimmed.startsWith('http://') ||
     trimmed.startsWith('https://') ||
-    trimmed.startsWith('/') ||
     trimmed.startsWith('data:')
   ) {
     return trimmed;
   }
-  return `/images/${trimmed}`;
+  if (isStaticFallbackHost() && isExcludedLocalPoster(trimmed)) {
+    return '';
+  }
+  if (trimmed.startsWith('/')) {
+    return withBase(trimmed);
+  }
+  return withBase(`images/${trimmed}`);
 }
 
 export function resolvePosterUrl(anime) {

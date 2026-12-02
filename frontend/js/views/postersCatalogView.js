@@ -532,10 +532,10 @@ export async function renderPostersCatalogView(params, query = {}, context = {})
         team: teamVal || undefined,
         only_releases: releasesFilter === 'only' ? true : (releasesFilter === 'without' ? false : undefined),
       });
+      if (context?.isStale?.()) return;
       items = data.items || [];
       meta = data.meta || meta;
-    }
-    if (context?.isStale?.()) return; else {
+    } else {
       const data = await Api.getPostersList({
         page,
         limit,
@@ -547,10 +547,10 @@ export async function renderPostersCatalogView(params, query = {}, context = {})
         only_releases: releasesFilter === 'only' ? true : (releasesFilter === 'without' ? false : undefined),
         sort: effectiveSort,
       });
+      if (context?.isStale?.()) return;
       items = data.items || [];
       meta = data.meta || meta;
     }
-    if (context?.isStale?.()) return;
 
     if (totalCountEl) {
       totalCountEl.textContent = Number(meta.total).toLocaleString('uk-UA');

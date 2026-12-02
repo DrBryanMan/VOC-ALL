@@ -6,6 +6,7 @@
 import { Api } from '../api.js';
 import { isAdminAuthenticated, promptAdminLogin } from './adminAuth.js';
 import { getFallbackCacheStatus, syncFallbackCache } from '../helpers/fallbackClient.js';
+import { isStaticFallbackHost, withBase } from '../helpers/basePath.js';
 
 let modalEl = null;
 let isGenerating = false;
@@ -249,7 +250,7 @@ function renderSectionCardSkeleton(secKey, secLabel) {
         </div>
       </div>
       <div class="fallback-card-footer">
-        <a href="/api/v1/fallback/download/${secKey}" download class="ui-btn fallback-download-btn" id="fallbackDownload_${secKey}">
+        <a href="${isStaticFallbackHost() ? withBase(`data/fallback/${secKey}_fallback.json`) : `/api/v1/fallback/download/${secKey}`}" download="${secKey}_fallback.json" class="ui-btn fallback-download-btn" id="fallbackDownload_${secKey}">
           <i class="bi bi-download"></i> <span>Завантажити</span>
         </a>
       </div>

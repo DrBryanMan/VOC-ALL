@@ -34,13 +34,21 @@ export const RELATION_BADGE_CLASSES = {
 
 import { escapeHtml } from '../helpers/html.js';
 import { escapeAttr } from '../helpers/formUtils.js';
+import { isExcludedLocalPoster, isStaticFallbackHost, withBase } from '../helpers/basePath.js';
 export { escapeHtml, escapeAttr };
 
-export function resolvePosterUrl(rawPath, fallback = '/images/no-poster.svg') {
-  if (!rawPath) return fallback;
+export function resolvePosterUrl(rawPath, fallback = withBase('images/no-poster.svg')) {
+  const safeFallback = withBase(fallback);
+  if (!rawPath) return safeFallback;
   const clean = String(rawPath).trim();
-  if (!clean) return fallback;
-  return clean.startsWith('http') || clean.startsWith('/') ? clean : `/images/${clean}`;
+  if (!clean) return safeFallback;
+  if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:')) {
+    return clean;
+  }
+  if (isStaticFallbackHost() && isExcludedLocalPoster(clean)) {
+    return safeFallback;
+  }
+  return clean.startsWith('/') ? withBase(clean) : withBase(`images/${clean}`);
 }
 
 export function formatReadableDate(dateStr, includeTime = false) {

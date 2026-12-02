@@ -5,10 +5,17 @@
 
 import { getAdminToken } from './components/adminAuth.js';
 import { FallbackClient, isOfflineMode, setOfflineMode } from './helpers/fallbackClient.js';
+import { isStaticFallbackHost } from './helpers/basePath.js';
 
 const API_BASE = '/api/v1';
 
 async function tryWithFallback(fetchPromiseFn, fallbackFn) {
+  if (isStaticFallbackHost()) {
+    const res = await fallbackFn();
+    setOfflineMode(true);
+    return res;
+  }
+
   if (isOfflineMode()) {
     try {
       return await fallbackFn();
@@ -21,7 +28,7 @@ async function tryWithFallback(fetchPromiseFn, fallbackFn) {
     const res = await fetchPromiseFn();
     return res;
   } catch (err) {
-    if (err?.name === 'AbortError' || (typeof err?.status === 'number' && err.status >= 400 && err.status < 500)) {
+    if (err?.name === 'AbortError' || (typeof err?.status === 'number' && err.status >= 400 && err.status < 500 && !err?.isNonJsonResponse)) {
       throw err;
     }
     console.warn('API request failed. Attempting offline JSON fallback:', err);
@@ -67,14 +74,17 @@ async function fetchJson(url, options = {}) {
     const text = await response.text();
     if (!response.ok) {
       let errorDetail;
+      let isNonJsonResponse = false;
       try {
         const errorData = text ? JSON.parse(text) : {};
         errorDetail = errorData.detail;
       } catch {
         errorDetail = text;
+        isNonJsonResponse = true;
       }
       const err = new Error(errorDetail || `Помилка сервера: ${response.status}`);
       err.status = response.status;
+      err.isNonJsonResponse = isNonJsonResponse;
       throw err;
     }
 
