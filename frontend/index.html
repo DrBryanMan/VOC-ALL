@@ -262,27 +262,76 @@
   </main>
 
   <!-- Footer -->
-  <footer class="ui-footer">
-    <div class="footer-content">
-      <div class="footer-links">
-        <a href="https://t.me/cprcatalog" target="_blank" rel="noopener" class="footer-link">
-          <i class="bi bi-telegram"></i> Telegram
-        </a>
-        <span>•</span>
-        <a href="https://github.com/DrBryanMan/CPRcatalog" target="_blank" rel="noopener noreferrer" class="footer-link">
-          <i class="bi bi-github"></i> GitHub (старий)
-        </a>
-        <span>•</span>
-        <a href="/docs" target="_blank" rel="noopener noreferrer" class="footer-link">
-          <i class="bi bi-code-slash"></i> API Docs
-        </a>
-        <span>•</span>
-        <button type="button" class="footer-link footer-btn-link" id="footerFallbackBtn">
-          <i class="bi bi-database-down"></i> JSON фолбек
-        </button>
+  <footer class="ui-footer" aria-label="Нижня навігація сайту">
+    <div class="footer-container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#/" class="footer-brand-link" title="На головну">
+            <svg class="nav-logo-mark" width="24" height="24" aria-hidden="true"><use href="#voc-brand-mark"></use></svg>
+            <span class="nav-logo-wordmark"><span class="nav-logo-voc">VOC</span><span class="nav-logo-sep">-</span><span class="nav-logo-all">ALL</span></span>
+          </a>
+          <p class="footer-brand-desc">
+            Каталоґ українського фандабу: аніме-тайтли, релізи озвучення та субтитрів, команди й актори.
+          </p>
+          <button type="button" class="footer-mode-badge" id="footerModeBadge" title="Відкрити керування JSON фолбеком">
+            <span class="footer-mode-dot" aria-hidden="true"></span>
+            <span id="footerModeText">Онлайн • БД</span>
+          </button>
+        </div>
+
+        <nav class="footer-col" aria-label="Розділи каталоґу">
+          <h3 class="footer-col-title">Каталоґ</h3>
+          <div class="footer-nav-grid">
+            <a href="#/animes" class="footer-link"><i class="bi bi-card-heading"></i> Аніме</a>
+            <a href="#/releases" class="footer-link"><i class="bi bi-collection-play"></i> Релізи</a>
+            <a href="#/teams" class="footer-link"><i class="bi bi-people"></i> Команди</a>
+            <a href="#/people" class="footer-link"><i class="bi bi-person"></i> Люди</a>
+            <a href="#/posters" class="footer-link"><i class="bi bi-images"></i> Постери</a>
+            <a href="#/updates" class="footer-link"><i class="bi bi-calendar3-event"></i> Оновлення</a>
+            <a href="#/bookmarks" class="footer-link"><i class="bi bi-bookmarks"></i> Закладки</a>
+          </div>
+        </nav>
+
+        <div class="footer-col">
+          <h3 class="footer-col-title">Спільнота та ресурси</h3>
+          <div class="footer-resource-list">
+            <a href="https://t.me/cprcatalog" target="_blank" rel="noopener noreferrer" class="footer-link">
+              <i class="bi bi-telegram"></i> Telegram-канал
+            </a>
+            <a href="https://github.com/DrBryanMan/VOC-ALL" target="_blank" rel="noopener noreferrer" class="footer-link">
+              <i class="bi bi-github"></i> GitHub (VOC-ALL)
+            </a>
+            <button type="button" class="footer-link footer-btn-link" id="footerFallbackBtn">
+              <i class="bi bi-database-down"></i> JSON фолбек БД
+            </button>
+            <a href="/docs" target="_blank" rel="noopener noreferrer" class="footer-link" id="footerApiDocsLink">
+              <i class="bi bi-code-slash"></i> API Docs
+            </a>
+          </div>
+          <div class="footer-quick-actions">
+            <button type="button" class="footer-action-chip" id="footerSearchBtn" title="Швидкий пошук по каталоґу">
+              <i class="bi bi-search"></i>
+              <span>Пошук</span>
+              <kbd class="footer-kbd">Ctrl+K</kbd>
+            </button>
+            <button type="button" class="footer-action-chip" id="footerRandomBtn" title="Випадкове аніме або реліз">
+              <i class="bi bi-shuffle"></i>
+              <span>Випадковий вибір</span>
+            </button>
+          </div>
+        </div>
       </div>
-      <div>
-        <span>© 2024-2026 Центр Прийняття Рішень / CPR</span>
+
+      <div class="footer-bottom">
+        <div class="footer-bottom-meta">
+          <span>© <span class="footer-mono">2024–2026</span> Центр Прийняття Рішень / CPR</span>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <span>Створено для спільноти українського фандабу</span>
+        </div>
+        <button type="button" class="footer-scroll-top" id="footerScrollTopBtn" title="Повернутися на початок сторінки">
+          <i class="bi bi-arrow-up"></i>
+          <span>Догори</span>
+        </button>
       </div>
     </div>
   </footer>

@@ -5,7 +5,7 @@
 import { Router } from './router.js';
 import { Api } from './api.js';
 import { initTheme } from './components/theme.js';
-import { initSearchModal } from './components/searchModal.js';
+import { initSearchModal, openSearchModal } from './components/searchModal.js';
 import { isAdminAuthenticated, initAdminAuthModal, promptAdminLogin, clearAdminToken } from './components/adminAuth.js';
 import { renderHomeView } from './views/homeView.js';
 import { renderAnimeCatalogView } from './views/animeCatalogView.js';
@@ -20,11 +20,11 @@ import { renderUpdatesView } from './views/updatesView.js';
 import { renderPostersCatalogView } from './views/postersCatalogView.js';
 import { renderBookmarksView } from './views/bookmarksView.js';
 import { renderAdminView } from './views/adminView.js';
-import { initRandomModal } from './components/randomModal.js';
+import { initRandomModal, openRandomModal } from './components/randomModal.js';
 import { initMonthEventsModal } from './components/monthEventsModal.js';
 import { initQuickActions } from './components/quickViewModal.js';
 import { initFallbackModal, openFallbackModal } from './components/fallbackModal.js';
-import { setOfflineMode, syncFallbackCache } from './helpers/fallbackClient.js';
+import { isOfflineMode, onOfflineModeChange, setOfflineMode, syncFallbackCache } from './helpers/fallbackClient.js';
 import { APP_BASE_PATH, isStaticFallbackHost, withBase } from './helpers/basePath.js';
 import { getBookmarksCount } from './helpers/bookmarksStore.js';
 
@@ -41,6 +41,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const footerFallbackBtn = document.getElementById('footerFallbackBtn');
   if (footerFallbackBtn) {
     footerFallbackBtn.addEventListener('click', () => openFallbackModal());
+  }
+
+  const footerModeBadge = document.getElementById('footerModeBadge');
+  const footerModeText = document.getElementById('footerModeText');
+  const syncFooterModeBadge = (offline) => {
+    if (!footerModeBadge || !footerModeText) return;
+    footerModeBadge.classList.toggle('is-offline', Boolean(offline));
+    footerModeText.textContent = offline
+      ? (isStaticFallbackHost() ? 'Автономний • GitHub Pages' : 'Офлайн • JSON')
+      : 'Онлайн • БД';
+  };
+  syncFooterModeBadge(isOfflineMode());
+  onOfflineModeChange(syncFooterModeBadge);
+  if (footerModeBadge) {
+    footerModeBadge.addEventListener('click', () => openFallbackModal());
+  }
+
+  const footerApiDocsLink = document.getElementById('footerApiDocsLink');
+  if (footerApiDocsLink && isStaticFallbackHost()) {
+    footerApiDocsLink.classList.add('footer-hidden');
+  }
+
+  const footerSearchBtn = document.getElementById('footerSearchBtn');
+  if (footerSearchBtn) {
+    footerSearchBtn.addEventListener('click', () => openSearchModal());
+  }
+
+  const footerRandomBtn = document.getElementById('footerRandomBtn');
+  if (footerRandomBtn) {
+    footerRandomBtn.addEventListener('click', () => openRandomModal());
+  }
+
+  const footerScrollTopBtn = document.getElementById('footerScrollTopBtn');
+  if (footerScrollTopBtn) {
+    footerScrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   }
 
   // Global modal scroll lock observer (locks background scroll when any dialog or mobile nav is open)

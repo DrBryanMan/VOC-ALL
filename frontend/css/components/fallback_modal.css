@@ -87,24 +87,6 @@
   cursor: wait;
 }
 
-.footer-btn-link {
-  background: transparent;
-  border: none;
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-  cursor: pointer;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: color var(--transition-fast);
-}
-
-.footer-btn-link:hover {
-  color: var(--accent-primary);
-}
-
 /* Fallback Modal Dialog */
 .fallback-modal-dialog {
   border: 1px solid var(--border-card);

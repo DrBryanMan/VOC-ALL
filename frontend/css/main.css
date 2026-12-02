@@ -8,6 +8,7 @@
 
 /* Core UI Components & Controls */
 @import "./components/nav.css";
+@import "./components/footer.css";
 @import "./components/controls.css";
 @import "./components/cards.css";
 @import "./components/modal.css";
