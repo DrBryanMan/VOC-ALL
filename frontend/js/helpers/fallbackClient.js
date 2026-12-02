@@ -58,17 +58,21 @@ function updateOfflinePillUi() {
     if (!pill) {
       const navContainer = document.querySelector('.navbar-container') || document.querySelector('.nav-left');
       if (navContainer) {
+        const isStatic = isStaticFallbackHost();
         pill = document.createElement('div');
         pill.id = 'offlineNoticePill';
         pill.className = 'offline-notice-pill';
-        pill.title = 'Каталог працює в автономному режимі з локальних JSON файлів. Натисніть для перегляду деталей';
+        pill.title = isStatic
+          ? 'Каталог працює в автономному режимі зі статичних JSON файлів. Натисніть для деталей'
+          : 'Каталог працює в автономному режимі з локальних JSON файлів. Натисніть для перегляду деталей';
         pill.innerHTML = `
           <span class="offline-pulse-dot" aria-hidden="true"></span>
-          <i class="bi bi-database-slash"></i>
-          <span class="offline-notice-text">Офлайн (JSON)</span>
+          <i class="bi bi-database-${isStatic ? 'check' : 'slash'}"></i>
+          <span class="offline-notice-text">${isStatic ? 'Фолбек (JSON)' : 'Офлайн (JSON)'}</span>
+          ${isStatic ? '' : `
           <button type="button" id="offlineReconnectBtn" class="offline-reconnect-btn" title="Перевірити з'єднання з сервером" aria-label="Перевірити з'єднання з сервером">
             <i class="bi bi-arrow-clockwise"></i>
-          </button>
+          </button>`}
         `;
         const navLeft = document.querySelector('.nav-left');
         if (navLeft) {
@@ -124,6 +128,20 @@ async function readSectionFromCacheStorage(url) {
     // Ignore CacheStorage errors (e.g. restricted storage contexts)
   }
   return null;
+}
+
+export async function getFallbackSnapshotDate() {
+  for (const sec of ['stats', 'anime', 'releases', 'teams', 'people']) {
+    if (cache[sec]?.metadata?.generated_at) {
+      return cache[sec].metadata.generated_at;
+    }
+  }
+  try {
+    const data = await fetchSection('stats');
+    return data?.metadata?.generated_at || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getFallbackCacheStatus() {

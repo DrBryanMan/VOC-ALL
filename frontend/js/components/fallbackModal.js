@@ -5,7 +5,7 @@
 
 import { Api } from '../api.js';
 import { isAdminAuthenticated, promptAdminLogin } from './adminAuth.js';
-import { getFallbackCacheStatus, syncFallbackCache } from '../helpers/fallbackClient.js';
+import { getFallbackCacheStatus, getFallbackSnapshotDate, syncFallbackCache } from '../helpers/fallbackClient.js';
 import { isStaticFallbackHost, withBase } from '../helpers/basePath.js';
 
 let modalEl = null;
@@ -337,6 +337,50 @@ async function refreshFallbackStatus() {
   const logBox = document.getElementById('fallbackLogBox');
   const dbStatusPill = document.getElementById('fallbackDbStatusPill');
   const dbStatusText = document.getElementById('fallbackDbStatusText');
+
+  if (isStaticFallbackHost()) {
+    if (dbStatusPill && dbStatusText) {
+      dbStatusPill.className = 'fallback-db-status-pill online';
+      dbStatusText.textContent = 'Автономний режим • Статичні JSON файли';
+    }
+    const [cacheStatus, snapshotIso] = await Promise.all([
+      getFallbackCacheStatus(),
+      getFallbackSnapshotDate(),
+    ]);
+    const cachedSet = new Set(cacheStatus.cachedSections || []);
+    const formattedDate = snapshotIso
+      ? new Date(snapshotIso).toLocaleString('uk-UA', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+      : '—';
+
+    Object.keys(SECTION_ICONS).forEach((secKey) => {
+      const badge = document.getElementById(`fallbackBadge_${secKey}`);
+      const updatedEl = document.getElementById(`fallbackUpdated_${secKey}`);
+      const downloadBtn = document.getElementById(`fallbackDownload_${secKey}`);
+      if (badge) {
+        badge.textContent = cachedSet.has(secKey) ? 'У кеші' : 'Доступний';
+        badge.className = 'fallback-status-badge badge-ready';
+      }
+      if (updatedEl) {
+        updatedEl.textContent = formattedDate;
+      }
+      if (downloadBtn) {
+        downloadBtn.classList.remove('is-disabled');
+        downloadBtn.removeAttribute('tabindex');
+      }
+    });
+
+    await refreshBrowserCacheStatus();
+    if (logBox) {
+      logBox.textContent = `Статична фолбек-версія каталоґу (зріз від ${formattedDate}).\nВи можете завантажити будь-який JSON розділ або оновити офлайн-кеш браузера.`;
+    }
+    return;
+  }
 
   try {
     const data = await Api.getFallbackStatus();

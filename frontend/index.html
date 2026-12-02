@@ -273,10 +273,16 @@
           <p class="footer-brand-desc">
             Каталоґ українського фандабу: аніме-тайтли, релізи озвучення та субтитрів, команди й актори.
           </p>
-          <button type="button" class="footer-mode-badge" id="footerModeBadge" title="Відкрити керування JSON фолбеком">
-            <span class="footer-mode-dot" aria-hidden="true"></span>
-            <span id="footerModeText">Онлайн • БД</span>
-          </button>
+          <div class="footer-status-row">
+            <button type="button" class="footer-mode-badge" id="footerModeBadge" title="Відкрити керування JSON фолбеком">
+              <span class="footer-mode-dot" aria-hidden="true"></span>
+              <span id="footerModeText">Онлайн • БД</span>
+            </button>
+            <span class="footer-snapshot-meta footer-hidden" id="footerSnapshotMeta" title="Дата останньої генерації JSON фолбеку">
+              <i class="bi bi-clock-history" aria-hidden="true"></i>
+              <span>Зріз бази: <span class="footer-mono" id="footerSnapshotDate">—</span></span>
+            </span>
+          </div>
         </div>
 
         <nav class="footer-col" aria-label="Розділи каталоґу">

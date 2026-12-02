@@ -24,11 +24,16 @@ import { initRandomModal, openRandomModal } from './components/randomModal.js';
 import { initMonthEventsModal } from './components/monthEventsModal.js';
 import { initQuickActions } from './components/quickViewModal.js';
 import { initFallbackModal, openFallbackModal } from './components/fallbackModal.js';
-import { isOfflineMode, onOfflineModeChange, setOfflineMode, syncFallbackCache } from './helpers/fallbackClient.js';
+import { getFallbackSnapshotDate, isOfflineMode, onOfflineModeChange, setOfflineMode, syncFallbackCache } from './helpers/fallbackClient.js';
 import { APP_BASE_PATH, isStaticFallbackHost, withBase } from './helpers/basePath.js';
 import { getBookmarksCount } from './helpers/bookmarksStore.js';
 
 document.addEventListener('DOMContentLoaded', () => {
+  const isStaticHost = isStaticFallbackHost();
+  if (isStaticHost) {
+    document.documentElement.classList.add('is-static-host');
+  }
+
   // Initialize Theme, Global Search Modal, Admin Auth Modal, Feature Modals, and Fallback Modal
   initTheme();
   initSearchModal();
@@ -45,12 +50,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const footerModeBadge = document.getElementById('footerModeBadge');
   const footerModeText = document.getElementById('footerModeText');
+  const footerSnapshotMeta = document.getElementById('footerSnapshotMeta');
+  const footerSnapshotDate = document.getElementById('footerSnapshotDate');
+
+  const formatSnapshotDate = (isoStr) => {
+    if (!isoStr) return null;
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toLocaleString('uk-UA', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  let snapshotDateLoaded = false;
+  const loadFooterSnapshotDate = async () => {
+    if (snapshotDateLoaded || !footerSnapshotMeta || !footerSnapshotDate) return;
+    snapshotDateLoaded = true;
+    const rawDate = await getFallbackSnapshotDate();
+    const formatted = formatSnapshotDate(rawDate);
+    if (formatted) {
+      footerSnapshotDate.textContent = formatted;
+      footerSnapshotMeta.classList.remove('footer-hidden');
+    } else {
+      snapshotDateLoaded = false;
+    }
+  };
+
   const syncFooterModeBadge = (offline) => {
     if (!footerModeBadge || !footerModeText) return;
     footerModeBadge.classList.toggle('is-offline', Boolean(offline));
     footerModeText.textContent = offline
-      ? (isStaticFallbackHost() ? 'Автономний • GitHub Pages' : 'Офлайн • JSON')
+      ? (isStaticHost ? 'Автономний • GitHub Pages' : 'Офлайн • JSON')
       : 'Онлайн • БД';
+    if (offline) {
+      loadFooterSnapshotDate();
+    } else if (footerSnapshotMeta) {
+      footerSnapshotMeta.classList.add('footer-hidden');
+    }
   };
   syncFooterModeBadge(isOfflineMode());
   onOfflineModeChange(syncFooterModeBadge);
@@ -59,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const footerApiDocsLink = document.getElementById('footerApiDocsLink');
-  if (footerApiDocsLink && isStaticFallbackHost()) {
+  if (footerApiDocsLink && isStaticHost) {
     footerApiDocsLink.classList.add('footer-hidden');
   }
 
@@ -95,6 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Admin Route Handler with Authentication Guard
   const handleAdminRoute = async (params, query) => {
+    if (isStaticHost) {
+      window.location.hash = '#/';
+      return;
+    }
     if (isAdminAuthenticated()) {
       try {
         await Api.adminVerify();
