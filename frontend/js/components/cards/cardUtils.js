@@ -5,6 +5,7 @@
 import { escapeHtml } from '../../helpers/html.js';
 import { isBookmarked } from '../../helpers/bookmarksStore.js';
 import { isExcludedLocalPoster, isStaticFallbackHost, withBase } from '../../helpers/basePath.js';
+import { isOfflineMode } from '../../helpers/fallbackClient.js';
 export { escapeHtml };
 
 export function normalizeImagePath(rawPath) {
@@ -103,7 +104,8 @@ export function getTitlesWord(count) {
  */
 export function renderCardQuickActionButtons(type, id, options = {}) {
   const saved = isBookmarked(type, id);
-  const showQuickInc = type === 'release' && Boolean(options?.showQuickIncrement);
+  const canEdit = !isOfflineMode();
+  const showQuickInc = canEdit && type === 'release' && Boolean(options?.showQuickIncrement);
   return `
     <button type="button" class="card-action-btn ${saved ? 'is-bookmarked' : ''}" data-action="bookmark" data-type="${escapeHtml(type)}" data-id="${id}" title="${saved ? 'Видалити із закладок' : 'Додати в закладки'}" aria-label="Закладка" aria-pressed="${saved}">
       <i class="bi ${saved ? 'bi-bookmark-fill' : 'bi-bookmark'}"></i>
@@ -114,9 +116,11 @@ export function renderCardQuickActionButtons(type, id, options = {}) {
     ${showQuickInc ? `
       <button type="button" class="card-action-btn card-action-increment-btn mono-num" data-action="quick-increment" data-type="release" data-id="${id}" title="Додати +1 серію" aria-label="Додати +1 серію">+1</button>
     ` : ''}
-    <button type="button" class="card-action-btn" data-action="quick-edit" data-type="${escapeHtml(type)}" data-id="${id}" title="Редагувати" aria-label="Редагувати">
-      <i class="bi bi-pencil"></i>
-    </button>
+    ${canEdit ? `
+      <button type="button" class="card-action-btn" data-action="quick-edit" data-type="${escapeHtml(type)}" data-id="${id}" title="Редагувати" aria-label="Редагувати">
+        <i class="bi bi-pencil"></i>
+      </button>
+    ` : ''}
   `;
 }
 

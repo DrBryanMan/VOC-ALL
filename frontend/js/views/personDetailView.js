@@ -11,6 +11,7 @@ import { renderPagination } from '../components/pagination.js';
 import { createCustomSelect } from '../components/select.js';
 import { getWorksWord, initCardImagesReveal } from '../components/cards/cardUtils.js';
 import { mountDetailBookmarkControl } from '../components/bookmarkControl.js';
+import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { escapeHtml, extractAverageColor } from './detailsUtils.js';
 
 let isPersonSearchActive = false;
@@ -448,12 +449,15 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
                   : `<div class="person-avatar-placeholder"><i class="bi bi-person"></i></div>`
                 }
               </div>
-              <div class="person-avatar-actions">
-                <button type="button" id="editPersonBtn" class="person-action-btn" title="Редагувати дані та зображення">
-                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                  <span>Редагувати</span>
-                </button>
-              </div>
+              ${!isOfflineMode() ? `
+                <div class="person-avatar-actions">
+                  <button type="button" id="editPersonBtn" class="person-action-btn" title="Редагувати дані та зображення">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    <span>Редагувати</span>
+                  </button>
+                </div>
+              ` : ''}
+              <div class="person-bookmark-slot" id="personBookmarkSlot"></div>
             </div>
 
             <!-- Person Info & Metadata -->
@@ -675,7 +679,7 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
       });
     }
 
-    mountDetailBookmarkControl(app.querySelector('.person-avatar-actions'), {
+    mountDetailBookmarkControl(document.getElementById('personBookmarkSlot'), {
       type: 'person',
       id: person.id,
       title: person.name,

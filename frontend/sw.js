@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'voc-all-shell-v6';
+const SHELL_CACHE = 'voc-all-shell-v7';
 const FALLBACK_CACHE = 'voc-all-fallback-v1';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, FALLBACK_CACHE]);
 
@@ -21,6 +21,7 @@ function getShellAssets() {
     `${base}css/tokens.css`,
     `${base}css/base.css`,
     `${base}css/components/footer.css`,
+    `${base}css/components/offline_mode.css`,
     `${base}js/main.js`,
     `${base}js/router.js`,
     `${base}js/api.js`,

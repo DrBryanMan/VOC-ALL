@@ -264,16 +264,6 @@
   display: none;
 }
 
-/* Hide backend-only controls on static GitHub Pages deployments */
-html.is-static-host #adminBtn,
-html.is-static-host #mobileAdminBtn,
-html.is-static-host #footerApiDocsLink,
-html.is-static-host .fallback-controls-card,
-html.is-static-host #fallbackCheckConnBtn,
-html.is-static-host #offlineReconnectBtn {
-  display: none;
-}
-
 /* Responsive */
 @media (max-width: 860px) {
   .footer-grid {

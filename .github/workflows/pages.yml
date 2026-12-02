@@ -40,7 +40,7 @@ jobs:
 
           index_path = Path("_site/index.html")
           html = index_path.read_text(encoding="utf-8")
-          html = html.replace('content="/assets/icon.svg"', 'content="./assets/icon.svg"')
+          html = html.replace('content="/assets/promo-banner.png"', 'content="https://drbryanman.github.io/VOC-ALL/assets/promo-banner.png"')
           html = html.replace('href="/manifest.json"', 'href="./manifest.json"')
           html = html.replace('href="/assets/icon.svg"', 'href="./assets/icon.svg"')
           html = html.replace('href="/css/main.css"', 'href="./css/main.css"')

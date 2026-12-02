@@ -81,12 +81,14 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const syncFooterModeBadge = (offline) => {
+    const isOffline = Boolean(offline);
+    document.documentElement.classList.toggle('is-offline-mode', isOffline);
     if (!footerModeBadge || !footerModeText) return;
-    footerModeBadge.classList.toggle('is-offline', Boolean(offline));
-    footerModeText.textContent = offline
+    footerModeBadge.classList.toggle('is-offline', isOffline);
+    footerModeText.textContent = isOffline
       ? (isStaticHost ? 'Автономний • GitHub Pages' : 'Офлайн • JSON')
       : 'Онлайн • БД';
-    if (offline) {
+    if (isOffline) {
       loadFooterSnapshotDate();
     } else if (footerSnapshotMeta) {
       footerSnapshotMeta.classList.add('footer-hidden');
@@ -135,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Admin Route Handler with Authentication Guard
   const handleAdminRoute = async (params, query) => {
-    if (isStaticHost) {
+    if (isStaticHost || isOfflineMode()) {
       window.location.hash = '#/';
       return;
     }
@@ -189,6 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize Navbar and Mobile Admin Button
   const handleAdminClick = async () => {
+    if (isStaticHost || isOfflineMode()) return;
     if (window.location.hash.startsWith('#/admin')) return;
 
     if (isAdminAuthenticated()) {

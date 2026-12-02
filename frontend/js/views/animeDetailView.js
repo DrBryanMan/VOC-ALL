@@ -8,6 +8,7 @@ import { openReleaseEditModal, openCreateReleaseModal } from '../components/rele
 import { openLinkReleaseModal } from '../components/linkReleaseModal.js';
 import { mountDetailBookmarkControl } from '../components/bookmarkControl.js';
 import { isAdminAuthenticated } from '../components/adminAuth.js';
+import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { canShowQuickIncrement, quickIncrementReleaseEpisode, computeReleaseProgress } from '../helpers/releaseEpisodesHelper.js';
 import { VOICE_TYPES, isSubtitledRelease, getReleaseVoiceCount, normalizeDubTag } from '../helpers/metaOptions.js';
 import {
@@ -283,7 +284,8 @@ export async function renderAnimeDetailView(params, query = {}, context = {}) {
 
     // Releases List
     const releases = anime.releases || [];
-    const isAdmin = isAdminAuthenticated();
+    const canEdit = !isOfflineMode();
+    const isAdmin = canEdit && isAdminAuthenticated();
 
     const releasesHtml = releases.length > 0
       ? releases.map(rel => {
@@ -375,9 +377,11 @@ export async function renderAnimeDetailView(params, query = {}, context = {}) {
               ${canShowQuickIncrement(rel, isAdmin) ? `
                 <button type="button" class="release-quick-inc-btn mono-num" data-id="${rel.id}" title="Швидко додати +1 серію" aria-label="Додати +1 серію">+1</button>
               ` : ''}
-              <button type="button" class="release-edit-btn" data-id="${rel.id}" title="Редагувати реліз" aria-label="Редагувати реліз">
-                <i class="bi bi-pencil"></i>
-              </button>
+              ${canEdit ? `
+                <button type="button" class="release-edit-btn" data-id="${rel.id}" title="Редагувати реліз" aria-label="Редагувати реліз">
+                  <i class="bi bi-pencil"></i>
+                </button>
+              ` : ''}
               ${isAdmin ? `
                 <button type="button" class="release-unlink-btn" data-id="${rel.id}" data-title="${escapeAttr(rel.title)}" title="Відв'язати цей реліз від поточного тайтлу" aria-label="Відв'язати реліз">
                   <i class="bi bi-x-circle"></i>
@@ -453,12 +457,14 @@ export async function renderAnimeDetailView(params, query = {}, context = {}) {
               <!-- Quick Action Buttons under poster -->
               <div class="title-poster-actions">
                 <div class="title-poster-actions-row">
-                  <button type="button" id="editAnimeBtn" class="title-action-btn is-icon-only" aria-label="Редагувати дані тайтлу" title="Редагувати дані тайтлу">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                  </button>
-                  <button type="button" id="syncHikkaBtn" class="title-action-btn is-icon-only" aria-label="Оновити інформацію з Hikka" title="Оновити інформацію з Hikka">
-                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-                  </button>
+                  ${canEdit ? `
+                    <button type="button" id="editAnimeBtn" class="title-action-btn is-icon-only" aria-label="Редагувати дані тайтлу" title="Редагувати дані тайтлу">
+                      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="syncHikkaBtn" class="title-action-btn is-icon-only" aria-label="Оновити інформацію з Hikka" title="Оновити інформацію з Hikka">
+                      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                    </button>
+                  ` : ''}
                 </div>
                 <div class="poster-bookmark-status-slot" id="titleBookmarkStatusSlot"></div>
               </div>
@@ -578,16 +584,18 @@ export async function renderAnimeDetailView(params, query = {}, context = {}) {
               <i class="bi bi-collection-play"></i>
               <span>Релізи команд (<span class="mono-num">${releases.length}</span>)</span>
             </h2>
-            <div class="releases-block-header-actions">
-              <button type="button" class="ui-btn secondary" id="linkReleaseBtn" title="Прив'язати існуючий реліз до цього тайтлу">
-                <i class="bi bi-link-45deg"></i>
-                <span>Прив'язати реліз</span>
-              </button>
-              <button type="button" class="ui-btn" id="addReleaseBtn" title="Створити новий реліз для цього тайтлу">
-                <i class="bi bi-plus-lg"></i>
-                <span>Створити новий реліз</span>
-              </button>
-            </div>
+            ${canEdit ? `
+              <div class="releases-block-header-actions">
+                <button type="button" class="ui-btn secondary" id="linkReleaseBtn" title="Прив'язати існуючий реліз до цього тайтлу">
+                  <i class="bi bi-link-45deg"></i>
+                  <span>Прив'язати реліз</span>
+                </button>
+                <button type="button" class="ui-btn" id="addReleaseBtn" title="Створити новий реліз для цього тайтлу">
+                  <i class="bi bi-plus-lg"></i>
+                  <span>Створити новий реліз</span>
+                </button>
+              </div>
+            ` : ''}
           </div>
           <div class="releases-grid">
             ${releasesHtml}

@@ -4,6 +4,7 @@
  */
 
 import { Api } from '../api.js';
+import { isOfflineMode } from '../helpers/fallbackClient.js';
 
 const TOKEN_KEY = 'voc_admin_token';
 let authResolver = null;
@@ -27,6 +28,7 @@ export function clearAdminToken() {
 }
 
 export function isAdminAuthenticated() {
+  if (isOfflineMode()) return false;
   return Boolean(getAdminToken());
 }
 

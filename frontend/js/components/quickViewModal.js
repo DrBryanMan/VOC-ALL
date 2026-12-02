@@ -10,6 +10,7 @@ import { invalidateTeamDetailCache, invalidatePersonDetailCache } from '../views
 import { toggleBookmark } from '../helpers/bookmarksStore.js';
 import { showToast } from '../helpers/toast.js';
 import { quickIncrementReleaseEpisode } from '../helpers/releaseEpisodesHelper.js';
+import { isOfflineMode } from '../helpers/fallbackClient.js';
 import {
   escapeHtml,
   formatReadableDate,
@@ -77,6 +78,7 @@ function refreshCurrentView() {
 }
 
 export function openQuickEdit(type, id, options = {}) {
+  if (isOfflineMode()) return;
   const numId = Number(id);
   const handleSaved = () => {
     if (typeof options.onSaved === 'function') {
@@ -311,10 +313,12 @@ function renderAnimeQuickView(modal, anime, options = {}) {
 
     <div class="quick-view-footer">
       <div class="quick-view-footer-left">
-        <button type="button" class="btn" id="quickViewEditBtn" title="Редагувати тайтл">
-          <i class="bi bi-pencil"></i>
-          <span>Редагувати</span>
-        </button>
+        ${!isOfflineMode() ? `
+          <button type="button" class="btn" id="quickViewEditBtn" title="Редагувати тайтл">
+            <i class="bi bi-pencil"></i>
+            <span>Редагувати</span>
+          </button>
+        ` : ''}
       </div>
       <div class="quick-view-footer-right">
         <a href="#/anime/${anime.id}" class="btn primary" id="quickViewFullBtn">
@@ -500,10 +504,12 @@ function renderReleaseQuickView(modal, release, options = {}) {
 
     <div class="quick-view-footer">
       <div class="quick-view-footer-left">
-        <button type="button" class="btn" id="quickViewEditBtn" title="Редагувати реліз">
-          <i class="bi bi-pencil"></i>
-          <span>Редагувати</span>
-        </button>
+        ${!isOfflineMode() ? `
+          <button type="button" class="btn" id="quickViewEditBtn" title="Редагувати реліз">
+            <i class="bi bi-pencil"></i>
+            <span>Редагувати</span>
+          </button>
+        ` : ''}
       </div>
       <div class="quick-view-footer-right">
         <a href="#/release/${release.id}" class="btn primary" id="quickViewFullBtn">
@@ -571,6 +577,7 @@ export function initQuickActions() {
     if (action === 'quick-view') {
       openQuickViewModal(type, id);
     } else if (action === 'quick-increment' && type === 'release') {
+      if (isOfflineMode()) return;
       quickIncrementReleaseEpisode(Number(id), {
         buttonEl: btn,
         onUpdated: () => refreshCurrentView(),

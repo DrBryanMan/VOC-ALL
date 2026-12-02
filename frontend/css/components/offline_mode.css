@@ -1,0 +1,43 @@
+/* Offline & Static Fallback Mode Visibility Rules */
+
+/* Hide backend-only controls on static GitHub Pages deployments */
+html.is-static-host #adminBtn,
+html.is-static-host #mobileAdminBtn,
+html.is-static-host #footerApiDocsLink,
+html.is-static-host .fallback-controls-card,
+html.is-static-host #fallbackCheckConnBtn,
+html.is-static-host #offlineReconnectBtn {
+  display: none;
+}
+
+/* Hide content-editing & admin controls whenever offline/fallback mode is active */
+html.is-offline-mode #adminBtn,
+html.is-offline-mode #mobileAdminBtn,
+html.is-offline-mode .card-action-btn[data-action="quick-edit"],
+html.is-offline-mode .card-action-btn[data-action="quick-increment"],
+html.is-offline-mode #quickViewEditBtn,
+html.is-offline-mode #editAnimeBtn,
+html.is-offline-mode #syncHikkaBtn,
+html.is-offline-mode .releases-block-header-actions,
+html.is-offline-mode #linkReleaseBtn,
+html.is-offline-mode #addReleaseBtn,
+html.is-offline-mode .release-edit-btn,
+html.is-offline-mode .release-quick-inc-btn,
+html.is-offline-mode .release-unlink-btn,
+html.is-offline-mode #editReleaseBtn,
+html.is-offline-mode #quickIncrementEpisodeBtn,
+html.is-offline-mode #releaseDatesBtn,
+html.is-offline-mode .person-avatar-actions,
+html.is-offline-mode #editPersonBtn,
+html.is-offline-mode .team-logo-actions,
+html.is-offline-mode #editTeamBtn,
+html.is-offline-mode #postersUploadBtn,
+html.is-offline-mode .poster-actions-trigger,
+html.is-offline-mode .title-quick-upload-trigger,
+html.is-offline-mode #previewEditBtn,
+html.is-offline-mode .title-poster-admin-actions,
+html.is-offline-mode #titleEmptyUploadBtn,
+html.is-offline-mode #editFranchiseModalBtn,
+html.is-offline-mode #franchiseAdminSyncBar {
+  display: none;
+}

@@ -42,3 +42,6 @@
 @import "./components/admin_issues.css";
 @import "./components/admin_aggregator.css";
 @import "./components/admin_releases_table.css";
+
+/* Offline & Static Fallback Visibility Overrides */
+@import "./components/offline_mode.css";

@@ -154,7 +154,7 @@
   width: 100%;
 }
 
-.team-bookmark-slot {
+:is(.team-bookmark-slot, .person-bookmark-slot) {
   width: 100%;
 }
 

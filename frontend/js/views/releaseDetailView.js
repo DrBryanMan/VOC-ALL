@@ -5,6 +5,7 @@
 import { Api } from '../api.js';
 import { openReleaseEditModal } from '../components/releaseForm.js';
 import { isAdminAuthenticated } from '../components/adminAuth.js';
+import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { canShowQuickIncrement, quickIncrementReleaseEpisode } from '../helpers/releaseEpisodesHelper.js';
 import { openPosterPreviewModal } from '../components/posterModals.js';
 import { mountDetailBookmarkControl } from '../components/bookmarkControl.js';
@@ -38,7 +39,8 @@ export async function renderReleaseDetailView(params, query = {}, context = {}) 
   try {
     const rel = await Api.getReleaseDetail(params.id);
     if (context?.isStale?.()) return;
-    const isAdmin = isAdminAuthenticated();
+    const canEdit = !isOfflineMode();
+    const isAdmin = canEdit && isAdminAuthenticated();
     const anime = rel.anime_title || rel.anime_titles?.[0] || null;
     const animeTitles = rel.anime_titles?.length ? rel.anime_titles : (anime ? [anime] : []);
     const coverUrl = anime?.cover || '';
@@ -667,16 +669,18 @@ export async function renderReleaseDetailView(params, query = {}, context = {}) 
               <!-- Quick Action Buttons under poster -->
               <div class="release-poster-actions">
                 <div class="release-poster-actions-row">
-                  <button type="button" id="editReleaseBtn" class="release-action-btn is-icon-only" aria-label="Редагувати дані релізу" title="Редагувати дані релізу">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                  </button>
-                  ${canShowQuickIncrement(rel, isAdmin) ? `
-                    <button type="button" id="quickIncrementEpisodeBtn" class="release-action-btn is-icon-only release-quick-inc-action-btn mono-num" aria-label="Додати +1 серію" title="Швидко додати +1 серію">+1</button>
-                  ` : ''}
-                  ${isAdmin ? `
-                    <button type="button" id="releaseDatesBtn" class="release-action-btn is-icon-only" aria-label="Дати релізу та історія оновлень" title="Дати релізу та історія оновлень">
-                      <i class="bi bi-clock-history" aria-hidden="true"></i>
+                  ${canEdit ? `
+                    <button type="button" id="editReleaseBtn" class="release-action-btn is-icon-only" aria-label="Редагувати дані релізу" title="Редагувати дані релізу">
+                      <i class="bi bi-pencil-square" aria-hidden="true"></i>
                     </button>
+                    ${canShowQuickIncrement(rel, isAdmin) ? `
+                      <button type="button" id="quickIncrementEpisodeBtn" class="release-action-btn is-icon-only release-quick-inc-action-btn mono-num" aria-label="Додати +1 серію" title="Швидко додати +1 серію">+1</button>
+                    ` : ''}
+                    ${isAdmin ? `
+                      <button type="button" id="releaseDatesBtn" class="release-action-btn is-icon-only" aria-label="Дати релізу та історія оновлень" title="Дати релізу та історія оновлень">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                      </button>
+                    ` : ''}
                   ` : ''}
                 </div>
                 <div class="poster-bookmark-status-slot" id="releaseBookmarkStatusSlot"></div>

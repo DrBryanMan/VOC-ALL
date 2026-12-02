@@ -11,6 +11,7 @@ import { renderPagination } from '../components/pagination.js';
 import { createCustomSelect } from '../components/select.js';
 import { getWorksWord, getTitlesWord, initCardImagesReveal } from '../components/cards/cardUtils.js';
 import { mountDetailBookmarkControl } from '../components/bookmarkControl.js';
+import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { escapeHtml, extractAverageColor, formatDroppedDate } from './detailsUtils.js';
 
 let isTeamSearchActive = false;
@@ -596,12 +597,14 @@ export async function renderTeamDetailView(params, query = {}, context = {}) {
                   : `<div class="team-logo-placeholder"><i class="bi bi-people-fill"></i></div>`
                 }
               </div>
-              <div class="team-logo-actions">
-                <button type="button" id="editTeamBtn" class="team-action-btn" title="Редагувати дані та логотип команди">
-                  <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                  <span>Редагувати</span>
-                </button>
-              </div>
+              ${!isOfflineMode() ? `
+                <div class="team-logo-actions">
+                  <button type="button" id="editTeamBtn" class="team-action-btn" title="Редагувати дані та логотип команди">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    <span>Редагувати</span>
+                  </button>
+                </div>
+              ` : ''}
               <div class="team-bookmark-slot" id="teamBookmarkSlot"></div>
             </div>
 
