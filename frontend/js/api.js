@@ -363,8 +363,14 @@ export const Api = {
     }),
 
   // Franchises
-  getFranchises: (params = {}) => fetchJson(`${API_BASE}/franchises${buildQueryString(params)}`),
-  getFranchiseDetail: (franchiseId) => fetchJson(`${API_BASE}/franchises/${franchiseId}`),
+  getFranchises: (params = {}) => tryWithFallback(
+    () => fetchJson(`${API_BASE}/franchises${buildQueryString(params)}`),
+    () => FallbackClient.getFranchises(params),
+  ),
+  getFranchiseDetail: (franchiseId) => tryWithFallback(
+    () => fetchJson(`${API_BASE}/franchises/${franchiseId}`),
+    () => FallbackClient.getFranchiseDetail(franchiseId),
+  ),
 
   // Admin Relations & Franchises
   adminAddRelation: (animeId, data) =>

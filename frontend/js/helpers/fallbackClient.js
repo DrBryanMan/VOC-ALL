@@ -317,6 +317,206 @@ function paginate(items, page = 1, limit = 20) {
   };
 }
 
+const releasesIndexCache = new WeakMap();
+const animeIndexCache = new WeakMap();
+const postersIndexCache = new WeakMap();
+
+function getReleasesIndex(releasesData) {
+  if (!releasesData || typeof releasesData !== 'object') {
+    return { byId: new Map(), byNotionId: new Map(), byAnimeId: new Map(), dubsBySubId: new Map() };
+  }
+  let idx = releasesIndexCache.get(releasesData);
+  if (idx) return idx;
+
+  const byId = new Map();
+  const byNotionId = new Map();
+  const byAnimeId = new Map();
+  const dubsBySubId = new Map();
+
+  for (const r of (releasesData.items || [])) {
+    byId.set(String(r.id), r);
+    if (r.notion_id) byNotionId.set(String(r.notion_id), r);
+    for (const at of (r.anime_titles || [])) {
+      if (at && at.id != null) {
+        const key = String(at.id);
+        let list = byAnimeId.get(key);
+        if (!list) {
+          list = [];
+          byAnimeId.set(key, list);
+        }
+        list.push(r);
+      }
+    }
+    for (const sr of (r.sub_releases || [])) {
+      if (sr && sr.id != null) {
+        const key = String(sr.id);
+        let list = dubsBySubId.get(key);
+        if (!list) {
+          list = [];
+          dubsBySubId.set(key, list);
+        }
+        list.push(r);
+      }
+    }
+  }
+
+  idx = { byId, byNotionId, byAnimeId, dubsBySubId };
+  releasesIndexCache.set(releasesData, idx);
+  return idx;
+}
+
+function getAnimeIndex(animeData) {
+  if (!animeData || typeof animeData !== 'object') {
+    return { byId: new Map(), byNotionId: new Map(), byFranchiseId: new Map(), franchisesList: [] };
+  }
+  let idx = animeIndexCache.get(animeData);
+  if (idx) return idx;
+
+  const byId = new Map();
+  const byNotionId = new Map();
+  const byFranchiseId = new Map();
+  const franchiseMeta = new Map();
+
+  for (const a of (animeData.items || [])) {
+    byId.set(String(a.id), a);
+    if (a.notion_id) byNotionId.set(String(a.notion_id), a);
+    const fr = a.franchise;
+    if (fr && fr.id != null) {
+      const key = String(fr.id);
+      let members = byFranchiseId.get(key);
+      if (!members) {
+        members = [];
+        byFranchiseId.set(key, members);
+        franchiseMeta.set(key, {
+          id: fr.id,
+          name: fr.name,
+          titles_count: Number(fr.titles_count || 0),
+        });
+      }
+      members.push(a);
+    }
+  }
+
+  const franchisesList = Array.from(franchiseMeta.entries())
+    .map(([key, meta]) => ({
+      id: meta.id,
+      name: meta.name,
+      titles_count: meta.titles_count || byFranchiseId.get(key).length,
+    }))
+    .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'uk'));
+
+  idx = { byId, byNotionId, byFranchiseId, franchisesList };
+  animeIndexCache.set(animeData, idx);
+  return idx;
+}
+
+function getPostersIndex(postersData) {
+  if (!postersData || typeof postersData !== 'object') {
+    return { byAnimeId: new Map(), byReleaseId: new Map() };
+  }
+  let idx = postersIndexCache.get(postersData);
+  if (idx) return idx;
+
+  const byAnimeId = new Map();
+  const byReleaseId = new Map();
+
+  for (const p of (postersData.items || [])) {
+    if (p.anime_id != null) {
+      const key = String(p.anime_id);
+      let list = byAnimeId.get(key);
+      if (!list) {
+        list = [];
+        byAnimeId.set(key, list);
+      }
+      list.push(p);
+    }
+    if (p.release_id != null) {
+      const key = String(p.release_id);
+      let list = byReleaseId.get(key);
+      if (!list) {
+        list = [];
+        byReleaseId.set(key, list);
+      }
+      list.push(p);
+    }
+  }
+
+  for (const list of byAnimeId.values()) {
+    list.sort((a, b) => Number(Boolean(b.is_main)) - Number(Boolean(a.is_main)) || Number(a.id) - Number(b.id));
+  }
+  for (const list of byReleaseId.values()) {
+    list.sort((a, b) => Number(Boolean(b.is_release_main)) - Number(Boolean(a.is_release_main)) || Number(a.id) - Number(b.id));
+  }
+
+  idx = { byAnimeId, byReleaseId };
+  postersIndexCache.set(postersData, idx);
+  return idx;
+}
+
+function collectSubTeams(release, releaseById) {
+  if (Array.isArray(release.sub_teams) && release.sub_teams.length > 0) {
+    return release.sub_teams;
+  }
+  const seen = new Set();
+  const teams = [];
+  for (const subRef of (release.sub_releases || [])) {
+    const subFull = releaseById.get(String(subRef.id));
+    for (const t of (subFull?.teams || subRef.teams || [])) {
+      if (t && t.id != null && !seen.has(String(t.id))) {
+        seen.add(String(t.id));
+        teams.push({
+          id: t.id,
+          name: t.name,
+          logo: t.logo,
+          is_collab: Boolean(t.is_collab),
+        });
+      }
+    }
+  }
+  return teams;
+}
+
+function hydrateReleaseForDetail(rel, releasesIndex, postersIndex) {
+  const subReleases = (rel.sub_releases || []).map((subRef) => {
+    const full = releasesIndex.byId.get(String(subRef.id));
+    if (!full) return subRef;
+    return {
+      ...full,
+      ...subRef,
+      status: full.status ?? subRef.status,
+      episodes: full.episodes ?? subRef.episodes,
+      episodes_sub: full.episodes_sub ?? subRef.episodes_sub,
+      teams: full.teams || [],
+      is_pseudo_dropped: Boolean(full.is_pseudo_dropped),
+      version_name: full.version_name ?? subRef.version_name ?? null,
+    };
+  });
+
+  const dubReleases = Array.isArray(rel.dub_releases) && rel.dub_releases.length > 0
+    ? rel.dub_releases
+    : (releasesIndex.dubsBySubId.get(String(rel.id)) || []).map((dub) => ({
+      id: dub.id,
+      title: dub.title,
+      status: dub.status,
+      episodes: dub.episodes,
+      episodes_sub: dub.episodes_sub,
+      teams: dub.teams || [],
+      is_pseudo_dropped: Boolean(dub.is_pseudo_dropped),
+      version_name: dub.version_name ?? null,
+    }));
+
+  const releasePosters = postersIndex.byReleaseId.get(String(rel.id)) || [];
+
+  return {
+    ...rel,
+    anime_title: rel.anime_title || rel.anime_titles?.[0] || null,
+    sub_teams: collectSubTeams(rel, releasesIndex.byId),
+    sub_releases: subReleases,
+    dub_releases: dubReleases,
+    posters: releasePosters.length > 0 ? releasePosters : (rel.posters || []),
+  };
+}
+
 export const FallbackClient = {
   // Stats
   async getStats() {
@@ -511,11 +711,16 @@ export const FallbackClient = {
   },
 
   async getReleaseDetail(idOrNotionId) {
-    const data = await fetchSection('releases');
-    const items = data.items || [];
-    const item = items.find((r) => String(r.id) === String(idOrNotionId) || String(r.notion_id) === String(idOrNotionId));
+    const [data, postersData] = await Promise.all([
+      fetchSection('releases'),
+      fetchSection('posters').catch(() => ({ items: [] })),
+    ]);
+    const key = String(idOrNotionId);
+    const releasesIndex = getReleasesIndex(data);
+    const item = releasesIndex.byId.get(key) || releasesIndex.byNotionId.get(key);
     if (!item) throw new Error('Реліз не знайдено');
-    return item;
+
+    return hydrateReleaseForDetail(item, releasesIndex, getPostersIndex(postersData));
   },
 
   async getRecentUpdates(limit = 30) {
@@ -686,11 +891,150 @@ export const FallbackClient = {
   },
 
   async getAnimeDetail(idOrNotionId) {
-    const data = await fetchSection('anime');
-    const items = data.items || [];
-    const item = items.find((a) => String(a.id) === String(idOrNotionId) || String(a.notion_id) === String(idOrNotionId));
+    const [data, releasesData, postersData] = await Promise.all([
+      fetchSection('anime'),
+      fetchSection('releases').catch(() => ({ items: [] })),
+      fetchSection('posters').catch(() => ({ items: [] })),
+    ]);
+    const key = String(idOrNotionId);
+    const animeIndex = getAnimeIndex(data);
+    const item = animeIndex.byId.get(key) || animeIndex.byNotionId.get(key);
     if (!item) throw new Error('Аніме-тайтл не знайдено');
-    return item;
+
+    const releasesIndex = getReleasesIndex(releasesData);
+    const postersIndex = getPostersIndex(postersData);
+    const rawRelStubs = Array.isArray(item.releases) && item.releases.length > 0
+      ? item.releases
+      : (releasesIndex.byAnimeId.get(String(item.id)) || []);
+
+    const hydratedReleases = rawRelStubs
+      .map((stub) => {
+        const full = releasesIndex.byId.get(String(stub.id));
+        const merged = full ? { ...stub, ...full } : { ...stub };
+        const subTeams = collectSubTeams(merged, releasesIndex.byId);
+        const linkedTitles = Array.isArray(merged.linked_titles) && merged.linked_titles.length > 0
+          ? merged.linked_titles
+          : (merged.anime_titles || []).map((at) => ({ id: at.id, title: at.title, year: at.year }));
+        const titlesCount = Number(merged.titles_count || linkedTitles.length || 1);
+        return {
+          ...merged,
+          teams: merged.teams || [],
+          sub_teams: subTeams,
+          linked_titles: linkedTitles,
+          titles_count: titlesCount,
+        };
+      })
+      .sort((a, b) => (b.created_time || '').localeCompare(a.created_time || '') || (Number(b.id) - Number(a.id)));
+
+    const uniqueTeamsMap = new Map();
+    for (const r of hydratedReleases) {
+      for (const t of (r.teams || [])) {
+        if (t && t.id != null && !uniqueTeamsMap.has(String(t.id))) {
+          uniqueTeamsMap.set(String(t.id), {
+            id: t.id,
+            name: t.name,
+            logo: t.logo,
+          });
+        }
+      }
+    }
+
+    const hydratedRelations = (item.relations || [])
+      .map((rel) => {
+        const target = animeIndex.byId.get(String(rel.id));
+        if (!target) return rel.title ? rel : null;
+        return {
+          id: target.id,
+          title: target.title,
+          romaji: target.romaji,
+          format: target.format,
+          year: target.year,
+          episodes: target.episodes,
+          poster: target.poster || target.hikka_poster || target.cover || null,
+          hikka_poster: target.hikka_poster || null,
+          relation_type: rel.relation_type,
+          franchise_id: target.franchise?.id ?? rel.franchise_id ?? null,
+          releases_count: Number(target.releases_count || (target.releases || []).length || 0),
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => {
+        const yA = parseInt(a.year, 10) || 9999;
+        const yB = parseInt(b.year, 10) || 9999;
+        return yA !== yB ? yA - yB : Number(a.id) - Number(b.id);
+      });
+
+    const connectedPosters = postersIndex.byAnimeId.get(String(item.id)) || [];
+    const posters = connectedPosters.length > 0 ? connectedPosters : (item.posters || []);
+    let resolvedPoster = item.poster;
+    if (connectedPosters.length > 0) {
+      const mainPoster = connectedPosters.find((p) => p.is_main) || connectedPosters[0];
+      if (mainPoster?.file_path) {
+        resolvedPoster = mainPoster.file_path.startsWith('http') || mainPoster.file_path.startsWith('/')
+          ? mainPoster.file_path
+          : `/images/${mainPoster.file_path}`;
+      }
+    }
+
+    return {
+      ...item,
+      poster: resolvedPoster,
+      posters,
+      releases: hydratedReleases,
+      releases_count: hydratedReleases.length,
+      teams: Array.from(uniqueTeamsMap.values()),
+      relations: hydratedRelations,
+      franchise: item.franchise || null,
+    };
+  },
+
+  async getFranchises(params = {}) {
+    const data = await fetchSection('anime');
+    let list = getAnimeIndex(data).franchisesList;
+    if (params.search) {
+      const q = String(params.search).toLowerCase().trim();
+      list = list.filter((f) => (f.name || '').toLowerCase().includes(q));
+    }
+    return paginate(list, params.page || 1, params.limit || 50);
+  },
+
+  async getFranchiseDetail(franchiseId) {
+    const data = await fetchSection('anime');
+    const members = getAnimeIndex(data).byFranchiseId.get(String(franchiseId)) || [];
+    if (!members.length) throw new Error('Франшизу не знайдено');
+
+    const baseFranchise = members[0].franchise;
+    const titles = members
+      .slice()
+      .sort((a, b) => {
+        const oA = a.franchise?.order_index ?? 999999;
+        const oB = b.franchise?.order_index ?? 999999;
+        if (oA !== oB) return oA - oB;
+        const yA = parseInt(a.year, 10) || 9999;
+        const yB = parseInt(b.year, 10) || 9999;
+        if (yA !== yB) return yA - yB;
+        return Number(a.id) - Number(b.id);
+      })
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        romaji: t.romaji,
+        format: t.format,
+        year: t.year,
+        episodes: t.episodes,
+        poster: t.poster || t.hikka_poster || t.cover || null,
+        hikka_poster: t.hikka_poster || null,
+        cover: t.cover || null,
+        releases_count: Number(t.releases_count || (t.releases || []).length || 0),
+        order_index: t.franchise?.order_index ?? null,
+      }));
+
+    return {
+      id: baseFranchise.id,
+      name: baseFranchise.name,
+      titles_count: titles.length,
+      titles,
+    };
   },
 
   async getAnimeFilters() {

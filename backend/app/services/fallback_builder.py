@@ -32,7 +32,7 @@ if BASE_DIR not in sys.path:
 from backend.app.config import settings
 from backend.app.db import get_cursor
 from backend.app.dub_constants import VOICE_TYPES
-from backend.app.repositories.release_repo import resolve_team_identity
+from backend.app.repositories.release_repo import ReleaseRepository, resolve_team_identity
 
 # Windows utf-8 safe console
 if sys.platform == "win32":
@@ -79,11 +79,13 @@ def build_releases_fallback() -> dict:
                 r.id, r.notion_id, r.title, r.status, r.poster, r.episodes, r.episodes_sub,
                 r.dub_info, r.sub_info, r.were_watch, r.torrent_links,
                 r.fexlink, r.sitelink, r.start_date, r.end_date, r.dropped_date,
+                r.version_name, r.is_primary_version,
                 r.episodes_last_update, r.torrent_links_last_added, r.created_time, r.last_edited
             FROM anime_releases r
             ORDER BY r.id DESC;
         """)
         releases = cur.fetchall()
+        pseudo_ids = ReleaseRepository.get_pseudo_dropped_release_ids()
 
         # 2. Batch fetch teams with former_names
         cur.execute("""
@@ -270,6 +272,9 @@ def build_releases_fallback() -> dict:
             "start_date": r.get("start_date"),
             "end_date": r.get("end_date"),
             "dropped_date": r.get("dropped_date"),
+            "version_name": r.get("version_name"),
+            "is_primary_version": bool(r.get("is_primary_version")),
+            "is_pseudo_dropped": rid in pseudo_ids,
             "episodes_last_update": r.get("episodes_last_update"),
             "torrent_links_last_added": r.get("torrent_links_last_added"),
             "created_time": r.get("created_time"),
@@ -366,6 +371,44 @@ def build_anime_fallback() -> dict:
                 rels_by_anime[aid] = []
             rels_by_anime[aid].append(row)
 
+        # Batch fetch direct anime relations (compact ID + type; details hydrated on client)
+        cur.execute("""
+            SELECT title_id, related_title_id, relation_type
+            FROM anime_title_relations
+            ORDER BY title_id ASC, related_title_id ASC;
+        """)
+        relations_by_anime = {}
+        for row in cur.fetchall():
+            aid = row["title_id"]
+            if aid not in relations_by_anime:
+                relations_by_anime[aid] = []
+            relations_by_anime[aid].append({
+                "id": row["related_title_id"],
+                "relation_type": row["relation_type"],
+            })
+
+        # Batch fetch franchise membership
+        cur.execute("""
+            SELECT
+                af.title_id,
+                f.id AS franchise_id,
+                f.name AS franchise_name,
+                af.order_index,
+                COUNT(*) OVER (PARTITION BY f.id) AS titles_count
+            FROM anime_franchises af
+            JOIN franchises f ON f.id = af.franchise_id;
+        """)
+        franchise_by_anime = {}
+        for row in cur.fetchall():
+            aid = row["title_id"]
+            if aid not in franchise_by_anime:
+                franchise_by_anime[aid] = {
+                    "id": row["franchise_id"],
+                    "name": row["franchise_name"],
+                    "titles_count": row["titles_count"],
+                    "order_index": row.get("order_index"),
+                }
+
     year_set = set()
     format_set = set()
     status_set = set()
@@ -425,7 +468,9 @@ def build_anime_fallback() -> dict:
             "created_time": a.get("created_time"),
             "last_edited": a.get("last_edited"),
             "releases_count": a.get("releases_count") or 0,
-            "releases": rels_by_anime.get(aid, [])
+            "releases": rels_by_anime.get(aid, []),
+            "relations": relations_by_anime.get(aid, []),
+            "franchise": franchise_by_anime.get(aid),
         })
 
     facets = {
