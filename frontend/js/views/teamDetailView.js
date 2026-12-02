@@ -295,13 +295,22 @@ function renderSocialLinks(team) {
   return `<div class="team-social-strip">${links.join('')}</div>`;
 }
 
-function renderMembersGrid(members, showAll) {
+function buildRosterPersonHref(personId, worksCount, teamId) {
+  if (teamId != null && Number(worksCount || 0) > 0) {
+    return `#/person/${personId}?team_id=${encodeURIComponent(teamId)}`;
+  }
+  return `#/person/${personId}`;
+}
+
+function renderMembersGrid(members, showAll, teamId) {
   if (!members || !members.length) return '';
   const displayMembers = showAll ? members : members.slice(0, MEMBERS_INITIAL_LIMIT);
   return displayMembers.map(m => {
     const isFormer = m.is_current === false;
+    const worksCount = Number(m.works_count || 0);
+    const href = buildRosterPersonHref(m.id, worksCount, teamId);
     return `
-      <a href="#/person/${m.id}" class="team-member-chip ${isFormer ? 'is-former' : ''}" title="${isFormer ? 'Колишній учасник команди' : 'Учасник команди'}: ${escapeHtml(m.name)}">
+      <a href="${href}" class="team-member-chip ${isFormer ? 'is-former' : ''}" title="${isFormer ? 'Колишній учасник команди' : 'Учасник команди'}: ${escapeHtml(m.name)}">
         <div class="team-member-avatar">
           ${m.avatar ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" loading="lazy">` : `<i class="bi bi-person" aria-hidden="true"></i>`}
         </div>
@@ -314,7 +323,7 @@ function renderMembersGrid(members, showAll) {
             <span class="team-member-roles">${m.roles?.length ? escapeHtml(m.roles.slice(0, 2).join(', ')) : 'Учасник'}</span>
             <span class="team-member-works-count" title="Кількість робіт у команді">
               <i class="bi bi-film" aria-hidden="true"></i>
-              <span class="mono-num">${Number(m.works_count || 0).toLocaleString('uk-UA')}</span> ${getWorksWord(m.works_count || 0)}
+              <span class="mono-num">${worksCount.toLocaleString('uk-UA')}</span> ${getWorksWord(worksCount)}
             </span>
           </div>
         </div>
@@ -323,7 +332,7 @@ function renderMembersGrid(members, showAll) {
   }).join('');
 }
 
-function renderCollaboratorsGrid(collaborators, showAll) {
+function renderCollaboratorsGrid(collaborators, showAll, teamId) {
   if (!collaborators || !collaborators.length) return '';
   const displayCollaborators = showAll ? collaborators : collaborators.slice(0, COLLABORATORS_INITIAL_LIMIT);
   return displayCollaborators.map((c) => {
@@ -349,9 +358,10 @@ function renderCollaboratorsGrid(collaborators, showAll) {
 
     const tooltipTeam = externalTeams.length ? ` (${externalTeams.join(', ')})` : '';
     const tooltip = `Співпрацює з командою${tooltipTeam}: ${c.name} — ${count} ${countWord}`;
+    const href = buildRosterPersonHref(c.id, count, teamId);
 
     return `
-      <a href="#/person/${c.id}" class="team-member-chip is-collaborator" title="${escapeHtml(tooltip)}">
+      <a href="${href}" class="team-member-chip is-collaborator" title="${escapeHtml(tooltip)}">
         <div class="team-member-avatar">
           ${c.avatar ? `<img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(c.name)}" loading="lazy">` : `<i class="bi bi-person" aria-hidden="true"></i>`}
         </div>
@@ -415,7 +425,7 @@ function renderTeamRosterCardInner(team) {
           </h3>
         </div>
         <div class="team-members-grid" id="teamMembersGrid">
-          ${renderMembersGrid(members, showAllMembers)}
+          ${renderMembersGrid(members, showAllMembers, team.id)}
         </div>
         ${members.length > MEMBERS_INITIAL_LIMIT ? renderRosterToggleButton({
           id: 'toggleMembersBtn',
@@ -436,7 +446,7 @@ function renderTeamRosterCardInner(team) {
           </${collabHeadingTag}>
         </div>
         <div class="team-members-grid" id="teamCollaboratorsGrid">
-          ${renderCollaboratorsGrid(collaborators, showAllCollaborators)}
+          ${renderCollaboratorsGrid(collaborators, showAllCollaborators, team.id)}
         </div>
         ${collaborators.length > COLLABORATORS_INITIAL_LIMIT ? renderRosterToggleButton({
           id: 'toggleCollaboratorsBtn',
@@ -465,7 +475,7 @@ function bindTeamRosterListeners(team) {
   if (toggleMembersBtn && membersGrid && members.length) {
     toggleMembersBtn.addEventListener('click', () => {
       showAllMembers = !showAllMembers;
-      membersGrid.innerHTML = renderMembersGrid(members, showAllMembers);
+      membersGrid.innerHTML = renderMembersGrid(members, showAllMembers, team.id);
       const formattedTotal = Number(members.length).toLocaleString('uk-UA');
       toggleMembersBtn.setAttribute('aria-expanded', String(showAllMembers));
       toggleMembersBtn.setAttribute(
@@ -484,7 +494,7 @@ function bindTeamRosterListeners(team) {
   if (toggleCollaboratorsBtn && collaboratorsGrid && collaborators.length) {
     toggleCollaboratorsBtn.addEventListener('click', () => {
       showAllCollaborators = !showAllCollaborators;
-      collaboratorsGrid.innerHTML = renderCollaboratorsGrid(collaborators, showAllCollaborators);
+      collaboratorsGrid.innerHTML = renderCollaboratorsGrid(collaborators, showAllCollaborators, team.id);
       const formattedTotal = Number(collaborators.length).toLocaleString('uk-UA');
       toggleCollaboratorsBtn.setAttribute('aria-expanded', String(showAllCollaborators));
       toggleCollaboratorsBtn.setAttribute(

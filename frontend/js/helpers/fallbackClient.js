@@ -626,7 +626,13 @@ export const FallbackClient = {
     // Filter by team_id
     if (params.team_id) {
       const tid = Number(params.team_id);
-      items = items.filter((r) => (r.teams || []).some((t) => t.id === tid));
+      const mainOnly =
+        params.team_main_only === true ||
+        params.team_main_only === 'true' ||
+        params.team_main_only === '1';
+      items = items.filter((r) =>
+        (r.teams || []).some((t) => t.id === tid && (!mainOnly || !t.is_collab))
+      );
     }
 
     // Filter by title_id

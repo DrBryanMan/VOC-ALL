@@ -523,19 +523,39 @@ def build_teams_fallback() -> dict:
 
         # Batch fetch team members
         cur.execute("""
-            SELECT 
+            SELECT
                 tm.team_id,
-                p.id, p.notion_id, p.name, p.real_name, p.avatar, p.roles
-            FROM people p
-            JOIN team_members tm ON tm.person_id = p.id
-            ORDER BY p.name ASC;
+                p.id, p.notion_id, p.name, p.real_name, p.avatar, p.roles,
+                tm.is_current,
+                COUNT(DISTINCT rt.release_id) AS works_count
+            FROM team_members tm
+            JOIN people p ON p.id = tm.person_id
+            LEFT JOIN anime_release_people arp ON arp.person_id = p.id
+                AND NOT EXISTS (
+                    SELECT 1 FROM anime_release_absorptions ara
+                    WHERE ara.child_release_id = arp.release_id
+                )
+            LEFT JOIN release_teams rt ON rt.release_id = arp.release_id
+                AND rt.team_id = tm.team_id
+                AND (rt.is_collab IS FALSE OR rt.is_collab IS NULL)
+            GROUP BY tm.team_id, p.id, p.notion_id, p.name, p.real_name, p.avatar, p.roles, tm.is_current
+            ORDER BY tm.team_id ASC, tm.is_current DESC, works_count DESC, p.name ASC;
         """)
         members_by_team = {}
         for row in cur.fetchall():
             tid = row["team_id"]
             if tid not in members_by_team:
                 members_by_team[tid] = []
-            members_by_team[tid].append(row)
+            members_by_team[tid].append({
+                "id": row["id"],
+                "notion_id": row["notion_id"],
+                "name": row["name"],
+                "real_name": row.get("real_name"),
+                "avatar": row.get("avatar"),
+                "roles": row.get("roles") or [],
+                "is_current": bool(row.get("is_current", True)),
+                "works_count": row.get("works_count") or 0,
+            })
 
         # Batch fetch external collaborators (non-members who worked on team releases)
         cur.execute("""

@@ -126,7 +126,7 @@ class TestApiRoutesAndSSR(unittest.TestCase):
 
         sw_resp = self.client.get("/sw.js")
         self.assertEqual(sw_resp.status_code, 200)
-        self.assertIn("CACHE_NAME", sw_resp.text)
+        self.assertIn("SHELL_CACHE", sw_resp.text)
 
     def test_ssr_opengraph_meta_escapes_html(self):
         fake_anime = {

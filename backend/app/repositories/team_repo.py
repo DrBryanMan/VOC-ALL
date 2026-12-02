@@ -299,18 +299,22 @@ class TeamRepository:
 
             # Team members
             members_sql = """
-                SELECT 
+                SELECT
                     p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar,
                     tm.is_current,
-                    (SELECT COUNT(DISTINCT arp.release_id) 
-                     FROM anime_release_people arp 
-                     JOIN release_teams rt ON rt.release_id = arp.release_id 
-                     WHERE arp.person_id = p.id AND rt.team_id = tm.team_id
-                       AND NOT EXISTS (SELECT 1 FROM anime_release_absorptions ara WHERE ara.child_release_id = arp.release_id)
-                    ) AS works_count
-                FROM people p
-                JOIN team_members tm ON tm.person_id = p.id
+                    COUNT(DISTINCT rt.release_id) AS works_count
+                FROM team_members tm
+                JOIN people p ON p.id = tm.person_id
+                LEFT JOIN anime_release_people arp ON arp.person_id = p.id
+                    AND NOT EXISTS (
+                        SELECT 1 FROM anime_release_absorptions ara
+                        WHERE ara.child_release_id = arp.release_id
+                    )
+                LEFT JOIN release_teams rt ON rt.release_id = arp.release_id
+                    AND rt.team_id = tm.team_id
+                    AND (rt.is_collab IS FALSE OR rt.is_collab IS NULL)
                 WHERE tm.team_id = %s
+                GROUP BY p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar, tm.is_current
                 ORDER BY tm.is_current DESC, works_count DESC, p.name ASC;
             """
             cur.execute(members_sql, (team_id,))
