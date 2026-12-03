@@ -695,8 +695,9 @@ class TestApiRoutesAndSSR(unittest.TestCase):
                         "voice_count": 3,
                         "were_watch": [{"name": "ТҐ", "color": "gray"}],
                         "torrent_links": [
-                            {"href": "https://t/1", "status": "active"},
-                            {"href": "https://t/2", "status": "dead"},
+                            {"href": "https://toloka.to/t700867", "status": "active"},
+                            {"href": "https://toloka.to/t700868", "status": "dead"},
+                            {"href": "https://nyaa.si/download/1.torrent", "status": "active"},
                         ],
                         "version_name": "BD",
                         "episodes_last_update": "2026-12-01T12:00:00",
@@ -745,7 +746,8 @@ class TestApiRoutesAndSSR(unittest.TestCase):
             self.assertNotIn("sb", r_alt)
             self.assertEqual(r_alt["vc"], 3)
             self.assertEqual(r_alt["w"], ["ТҐ"])
-            self.assertEqual(r_alt["tor"], 1)
+            self.assertEqual(r_alt["tor"], 2)
+            self.assertEqual(r_alt["tl"], ["https://toloka.to/t700867"])
             self.assertEqual(r_alt["ver"], "BD")
             self.assertEqual(r_alt["u"], "2026-12-01")
 

@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "generated_at": "2026-12-03T20:14:20",
+  "generated_at": "2026-12-03T21:27:02",
   "sections": {
     "releases": {
       "file": "releases_fallback.json.gz",
@@ -67,12 +67,12 @@
     },
     "hikka_tiny": {
       "file": "hikka_tiny.json",
-      "sha256": "9161c0e6e16185c9",
-      "size_bytes": 1009020,
-      "raw_bytes": 1009020,
+      "sha256": "9fa991f765428a9c",
+      "size_bytes": 1198178,
+      "raw_bytes": 1198178,
       "count": 4181,
-      "updated_at": "2026-12-03 20:14:20",
-      "generated_at": "2026-12-03T20:14:20"
+      "updated_at": "2026-12-03 21:27:02",
+      "generated_at": "2026-12-03T21:27:02"
     }
   }
 }

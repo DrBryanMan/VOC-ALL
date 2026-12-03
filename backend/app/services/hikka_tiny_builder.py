@@ -31,6 +31,7 @@ Format (keys are short on purpose; empty fields are omitted):
           "w": ["ТҐ", "Сайт", ...],       # where to watch (were_watch names)
           "site": "<sitelink>", "fex": "<fexlink>",
           "tor": <active torrent links count>,
+          "tl": ["https://toloka.to/t...", ...],  # active Toloka links
           "ver": "<version name>", "alt": 1,   # alt = not the primary version
           "u": "YYYY-MM-DD"               # last episodes update
         }
@@ -215,11 +216,19 @@ def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Di
                 if isinstance(w, dict) and w.get("name")
             ] or None
 
-            tor_count = sum(
-                1
+            active_torrents = [
+                x
                 for x in (r.get("torrent_links") or [])
                 if isinstance(x, dict) and x.get("status", "active") == "active"
-            ) or None
+            ]
+            tor_count = len(active_torrents) or None
+            toloka_links: List[str] = []
+            seen_tl = set()
+            for x in active_torrents:
+                href = str(x.get("href") or "").strip()
+                if href and "toloka.to" in href.lower() and href not in seen_tl:
+                    seen_tl.add(href)
+                    toloka_links.append(href)
 
             row = {
                 "id": r["id"],
@@ -235,6 +244,7 @@ def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Di
                 "site": r.get("sitelink"),
                 "fex": r.get("fexlink"),
                 "tor": tor_count,
+                "tl": toloka_links or None,
                 "ver": r.get("version_name"),
                 "alt": None if is_primary else 1,
                 "u": (r.get("episodes_last_update") or "")[:10] or None,
