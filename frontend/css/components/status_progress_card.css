@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Status Progress Breakdown Card (Shared: Team & Person Detail Views)
+   ========================================================================== */
+
+.status-progress-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-large);
+  padding: 14px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 12px;
+  width: 100%;
+}
+
+.status-progress-bar-seg {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex: var(--seg-weight, 1);
+  min-width: 4px;
+  height: 100%;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: filter var(--transition-fast), transform var(--transition-fast);
+  outline: none;
+}
+
+.status-progress-bar-seg:first-child {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.status-progress-bar-seg:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.status-progress-bar-seg:hover,
+.status-progress-bar-seg:focus-visible {
+  filter: brightness(1.18);
+  transform: scaleY(1.15);
+}
+
+.status-progress-bar-seg:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.status-progress-bar-seg.is-active {
+  box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--accent-primary);
+  filter: brightness(1.15);
+}
+
+.status-progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  font-size: var(--font-size-caption);
+}
+
+.status-progress-legend-item {
+  appearance: none;
+  background: transparent;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-small);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  outline: none;
+  user-select: none;
+  text-align: left;
+}
+
+.status-progress-legend-item:hover,
+.status-progress-legend-item:focus-visible {
+  background-color: var(--bg-control-hover);
+  color: var(--text-primary);
+}
+
+.status-progress-legend-item:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+.status-progress-legend-item.is-active {
+  background-color: var(--bg-control);
+  border-color: var(--border-control-hover);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.status-progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-progress-name {
+  color: inherit;
+}
+
+.status-progress-count {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-family-mono);
+}
+
+.status-progress-pct {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-family: var(--font-family-mono);
+}
+
+/* Status Colors */
+.status-progress-seg--completed,
+.status-progress-dot--completed {
+  background-color: rgba(16, 124, 16, 0.9);
+}
+
+.status-progress-seg--in-progress,
+.status-progress-dot--in-progress {
+  background-color: #3b82f6;
+}
+
+.status-progress-seg--announced,
+.status-progress-dot--announced {
+  background-color: #f59e0b;
+}
+
+.status-progress-seg--on-hold,
+.status-progress-dot--on-hold {
+  background-color: #8b5cf6;
+}
+
+.status-progress-seg--dropped,
+.status-progress-dot--dropped {
+  background-color: #ef4444;
+}
+
+.status-progress-seg--review,
+.status-progress-dot--review {
+  background-color: #eab308;
+}
+
+.status-progress-seg--subs,
+.status-progress-dot--subs {
+  background-color: #10b981;
+}
+
+.status-progress-seg--lost,
+.status-progress-dot--lost {
+  background-color: #64748b;
+}
+
+.status-progress-seg--default,
+.status-progress-dot--default {
+  background-color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .status-progress-card {
+    padding: 12px 14px;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .status-progress-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+    font-size: 11.5px;
+  }
+
+  .status-progress-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    justify-content: flex-start;
+  }
+
+  .status-progress-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .status-progress-count,
+  .status-progress-pct {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .status-progress-legend {
+    grid-template-columns: 1fr;
+  }
+}

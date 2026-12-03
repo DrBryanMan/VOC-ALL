@@ -17,6 +17,7 @@
 
 /* Shared Detail View Elements */
 @import "./components/details.css";
+@import "./components/status_progress_card.css";
 
 /* Entity Detail Components */
 @import "./components/title_details.css";

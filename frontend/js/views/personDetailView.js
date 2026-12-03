@@ -11,6 +11,12 @@ import { renderPagination } from '../components/pagination.js';
 import { createCustomSelect } from '../components/select.js';
 import { getWorksWord, initCardImagesReveal } from '../components/cards/cardUtils.js';
 import { mountDetailBookmarkControl } from '../components/bookmarkControl.js';
+import {
+  buildStatusFilterOptions,
+  renderStatusProgressCard,
+  bindStatusProgressCardListeners,
+  updateStatusProgressCard,
+} from '../components/statusProgressCard.js';
 import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { escapeHtml, extractAverageColor } from './detailsUtils.js';
 
@@ -221,6 +227,12 @@ function renderWorksList(items, viewMode) {
   return items.map((item, idx) => viewMode === 'list' ? renderReleaseCardList(item, idx) : renderReleaseCard(item, idx)).join('');
 }
 
+function handlePersonStatusSelect(person, targetStatus) {
+  const curStatus = currentPersonQuery.status || '';
+  const newStatus = curStatus === targetStatus ? '' : targetStatus;
+  updateRoute(person.id, { ...currentPersonQuery, status: newStatus, page: 1 });
+}
+
 function buildRoleSelectOptions(person) {
   const totalWorksCount = person.releases_count || 0;
   const voicedCount = person.voiced_count || 0;
@@ -417,8 +429,32 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
         personRoleSelectInstance.setValue(currentRole, false);
       }
 
-      // 10. Sync status and sort custom selects
-      if (personStatusSelectInstance) personStatusSelectInstance.setValue(status, false);
+      // 10. Re-render status progress card (updates statistics and active status filter)
+      updateStatusProgressCard({
+        id: 'personStatusProgressCard',
+        insertBeforeId: 'personReleasesContainer',
+        statusStats: person.status_stats,
+        activeStatus: status,
+        onSelectStatus: (targetStatus) => handlePersonStatusSelect(person, targetStatus),
+      });
+
+      // 11. Sync status and sort custom selects
+      if (isPersonRefetched) {
+        const statusContainer = document.getElementById('personStatusFilterContainer');
+        if (statusContainer) {
+          personStatusSelectInstance = createCustomSelect({
+            container: statusContainer,
+            id: 'personStatusSelect',
+            options: buildStatusFilterOptions(person.status_stats),
+            value: status,
+            onChange: (newStatus) => {
+              updateRoute(person.id, { ...currentPersonQuery, status: newStatus, page: 1 });
+            },
+          });
+        }
+      } else if (personStatusSelectInstance) {
+        personStatusSelectInstance.setValue(status, false);
+      }
       if (personSortSelectInstance) personSortSelectInstance.setValue(sortField, false);
 
       return;
@@ -616,6 +652,13 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
             </div>
           ` : ''}
 
+          <!-- Status Progress Breakdown -->
+          ${renderStatusProgressCard({
+            id: 'personStatusProgressCard',
+            statusStats: person.status_stats,
+            activeStatus: status,
+          })}
+
           <!-- Works Cards Container -->
           <div id="personReleasesContainer" class="${viewMode === 'grid' ? 'cards-grid' : 'cards-list'}">
             ${renderWorksList(releasesData.items, viewMode)}
@@ -760,13 +803,7 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
     // Status Filter Select
     const statusContainer = document.getElementById('personStatusFilterContainer');
     if (statusContainer) {
-      const statusOptions = [
-        { value: '', label: 'Усі статуси' },
-        { value: 'Завершено', label: 'Завершено' },
-        { value: 'В процесі', label: 'В процесі' },
-        { value: 'Відкладено', label: 'Відкладено' },
-        { value: 'Закинуто', label: 'Закинуто' },
-      ];
+      const statusOptions = buildStatusFilterOptions(person.status_stats);
 
       personStatusSelectInstance = createCustomSelect({
         container: statusContainer,
@@ -840,6 +877,11 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
         updateRoute(person.id, { view: currentPersonQuery.view || viewMode });
       });
     }
+
+    // Status Progress Card Click Navigation
+    bindStatusProgressCardListeners('personStatusProgressCard', (targetStatus) => {
+      handlePersonStatusSelect(person, targetStatus);
+    });
 
   } catch (err) {
     if (context?.isStale?.() || err?.name === 'AbortError') return;

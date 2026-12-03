@@ -70,6 +70,7 @@ class PersonDetail(PersonListItem):
     translated_releases: List[PersonReleaseBrief] = []
     other_releases: List[PersonReleaseBrief] = []
     release_teams: List[PersonReleaseTeamBrief] = []
+    status_stats: Dict[str, int] = {}
 
 
 class HonorAlleyPersonItem(BaseModel):

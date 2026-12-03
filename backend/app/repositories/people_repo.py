@@ -156,6 +156,8 @@ class PeopleRepository:
             voiced = []
             translated = []
             other = []
+            seen_release_ids = set()
+            status_counts: Dict[str, int] = {}
 
             for r in all_releases:
                 r_dict = dict(r)
@@ -163,6 +165,11 @@ class PeopleRepository:
                     r_dict["anime_title"] = {"episodes": r_dict["anime_episodes"]}
                 else:
                     r_dict["anime_title"] = None
+                rid = r_dict["id"]
+                if rid not in seen_release_ids:
+                    seen_release_ids.add(rid)
+                    st = (r_dict.get("status") or "").strip() or "Невідомо"
+                    status_counts[st] = status_counts.get(st, 0) + 1
                 role = r_dict["role"]
                 if role == "voice":
                     voiced.append(r_dict)
@@ -177,6 +184,9 @@ class PeopleRepository:
             person["voiced_count"] = len(voiced)
             person["translated_count"] = len(translated)
             person["releases_count"] = len(all_releases)
+            person["status_stats"] = dict(
+                sorted(status_counts.items(), key=lambda kv: kv[1], reverse=True)
+            )
 
             # Release Teams (main teams of releases where this person participated)
             release_teams_sql = """

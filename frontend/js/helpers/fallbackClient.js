@@ -1632,14 +1632,31 @@ export const FallbackClient = {
   },
 
   async getPersonDetail(id) {
-    const [peopleData, teamsData] = await Promise.all([
+    const [peopleData, teamsData, releasesData] = await Promise.all([
       fetchSection('people'),
       fetchSection('teams').catch(() => ({ items: [] })),
+      fetchSection('releases').catch(() => ({ items: [] })),
     ]);
     const items = getHydratedPeople(peopleData, teamsData);
     const item = items.find((p) => String(p.id) === String(id));
     if (!item) throw new Error('Людину не знайдено');
-    return item;
+
+    let statusStats = item.status_stats;
+    if (!statusStats || Object.keys(statusStats).length === 0) {
+      const pid = Number(item.id);
+      const counts = {};
+      for (const r of (releasesData.items || [])) {
+        if (!releaseHasPerson(r, pid)) continue;
+        const st = (r.status || '').trim() || 'Невідомо';
+        counts[st] = (counts[st] || 0) + 1;
+      }
+      statusStats = counts;
+    }
+
+    return {
+      ...item,
+      status_stats: statusStats,
+    };
   },
 
   async getPeopleFilters() {

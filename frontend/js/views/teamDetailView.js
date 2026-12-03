@@ -11,6 +11,12 @@ import { renderPagination } from '../components/pagination.js';
 import { createCustomSelect } from '../components/select.js';
 import { getWorksWord, getTitlesWord, getCollaborationsWord, initCardImagesReveal } from '../components/cards/cardUtils.js';
 import { mountDetailBookmarkControl } from '../components/bookmarkControl.js';
+import {
+  buildStatusFilterOptions,
+  renderStatusProgressCard,
+  bindStatusProgressCardListeners,
+  updateStatusProgressCard,
+} from '../components/statusProgressCard.js';
 import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { escapeHtml, extractAverageColor, formatDroppedDate } from './detailsUtils.js';
 
@@ -134,134 +140,10 @@ function renderTeamRelations(parents, children) {
   `;
 }
 
-const STATUS_CONFIG = {
-  'Завершено': { key: 'completed', label: 'Завершено', order: 1 },
-  'В процесі': { key: 'in-progress', label: 'В процесі', order: 2 },
-  'Анонс': { key: 'announced', label: 'Анонс', order: 3 },
-  'Відкладено': { key: 'on-hold', label: 'Відкладено', order: 4 },
-  'Закинуто': { key: 'dropped', label: 'Закинуто', order: 5 },
-  'На перевірку': { key: 'review', label: 'На перевірку', order: 6 },
-  'Субтитровано': { key: 'subs', label: 'Субтитровано', order: 7 },
-  'Втрачено': { key: 'lost', label: 'Втрачено', order: 8 },
-};
-
-function getStatusKey(status) {
-  const cfg = STATUS_CONFIG[status];
-  return cfg ? cfg.key : 'default';
-}
-
-function renderStatusProgressCardInner(team, activeStatus) {
-  const stats = team.status_stats || {};
-  const entries = Object.entries(stats).filter(([_, count]) => count > 0);
-  if (!entries.length) return '';
-
-  const total = entries.reduce((acc, [_, count]) => acc + count, 0);
-  if (total === 0) return '';
-
-  entries.sort(([aStatus, aCount], [bStatus, bCount]) => {
-    const aOrder = STATUS_CONFIG[aStatus]?.order ?? 99;
-    const bOrder = STATUS_CONFIG[bStatus]?.order ?? 99;
-    if (aOrder !== bOrder) return aOrder - bOrder;
-    return bCount - aCount;
-  });
-
-  const segmentsHtml = entries.map(([st, count]) => {
-    const key = getStatusKey(st);
-    const pct = (count / total) * 100;
-    const pctText = pct >= 1 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`;
-    const isActive = activeStatus === st;
-    return `
-      <div 
-        class="team-status-bar-seg team-status-seg--${key} ${isActive ? 'is-active' : ''}" 
-        data-status="${escapeHtml(st)}"
-        style="flex: ${count}; min-width: 4px;"
-        title="${escapeHtml(st)}: ${Number(count).toLocaleString('uk-UA')} (${pctText})"
-        role="button"
-        tabindex="0"
-        aria-label="${escapeHtml(st)}: ${count} (${pctText})"
-      ></div>
-    `;
-  }).join('');
-
-  const legendHtml = entries.map(([st, count]) => {
-    const key = getStatusKey(st);
-    const pct = (count / total) * 100;
-    const pctText = pct >= 1 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`;
-    const isActive = activeStatus === st;
-    return `
-      <div 
-        class="team-status-legend-item ${isActive ? 'is-active' : ''}" 
-        data-status="${escapeHtml(st)}"
-        role="button"
-        tabindex="0"
-        title="Фільтрувати за статусом: ${escapeHtml(st)}"
-      >
-        <span class="team-status-dot team-status-dot--${key}"></span>
-        <span class="team-status-name">${escapeHtml(st)}</span>
-        <span class="team-status-count mono-num">${Number(count).toLocaleString('uk-UA')}</span>
-        <span class="team-status-pct mono-num">(${pctText})</span>
-      </div>
-    `;
-  }).join('');
-
-  return `
-    <div class="team-status-bar" role="progressbar" aria-label="Розподіл релізів за статусами">
-      ${segmentsHtml}
-    </div>
-    <div class="team-status-legend">
-      ${legendHtml}
-    </div>
-  `;
-}
-
-function renderStatusProgressCard(team, activeStatus) {
-  const inner = renderStatusProgressCardInner(team, activeStatus);
-  if (!inner) return '';
-  return `
-    <div class="team-status-progress-card" id="teamStatusProgressCard">
-      ${inner}
-    </div>
-  `;
-}
-
-function bindStatusProgressCardListeners(team) {
-  const progressCard = document.getElementById('teamStatusProgressCard');
-  if (!progressCard) return;
-  progressCard.querySelectorAll('[data-status]').forEach((el) => {
-    const handleStatusClick = () => {
-      const targetStatus = el.dataset.status;
-      const curStatus = currentTeamQuery.status || '';
-      const newStatus = curStatus === targetStatus ? '' : targetStatus;
-      updateRoute(team.id, { ...currentTeamQuery, status: newStatus, page: 1 });
-    };
-
-    el.addEventListener('click', handleStatusClick);
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleStatusClick();
-      }
-    });
-  });
-}
-
-function updateStatusProgressCard(team, activeStatus) {
-  const inner = renderStatusProgressCardInner(team, activeStatus);
-  const progressCard = document.getElementById('teamStatusProgressCard');
-  if (progressCard) {
-    if (inner) {
-      progressCard.innerHTML = inner;
-      bindStatusProgressCardListeners(team);
-    } else if (typeof progressCard.remove === 'function') {
-      progressCard.remove();
-    }
-  } else if (inner) {
-    const releasesContainer = document.getElementById('teamReleasesContainer');
-    if (releasesContainer && typeof releasesContainer.insertAdjacentHTML === 'function') {
-      releasesContainer.insertAdjacentHTML('beforebegin', `<div class="team-status-progress-card" id="teamStatusProgressCard">${inner}</div>`);
-      bindStatusProgressCardListeners(team);
-    }
-  }
+function handleTeamStatusSelect(team, targetStatus) {
+  const curStatus = currentTeamQuery.status || '';
+  const newStatus = curStatus === targetStatus ? '' : targetStatus;
+  updateRoute(team.id, { ...currentTeamQuery, status: newStatus, page: 1 });
 }
 
 function getTeamStatusClass(status) {
@@ -800,7 +682,13 @@ export async function renderTeamDetailView(params, query = {}, context = {}) {
       }
 
       // 10. Re-render status progress card (updates statistics and active status filter)
-      updateStatusProgressCard(team, status);
+      updateStatusProgressCard({
+        id: 'teamStatusProgressCard',
+        insertBeforeId: 'teamReleasesContainer',
+        statusStats: team.status_stats,
+        activeStatus: status,
+        onSelectStatus: (targetStatus) => handleTeamStatusSelect(team, targetStatus),
+      });
 
       // 11. Sync custom selects
       if (teamStatusSelectInstance) teamStatusSelectInstance.setValue(status, false);
@@ -1044,7 +932,11 @@ export async function renderTeamDetailView(params, query = {}, context = {}) {
           </div>
 
           <!-- Status Progress Breakdown -->
-          ${renderStatusProgressCard(team, status)}
+          ${renderStatusProgressCard({
+            id: 'teamStatusProgressCard',
+            statusStats: team.status_stats,
+            activeStatus: status,
+          })}
 
           <!-- Works Cards Container -->
           <div id="teamReleasesContainer" class="${viewMode === 'grid' ? 'cards-grid' : 'cards-list'}">
@@ -1158,13 +1050,7 @@ export async function renderTeamDetailView(params, query = {}, context = {}) {
     // Status Filter Select
     const statusContainer = document.getElementById('teamStatusFilterContainer');
     if (statusContainer) {
-      const statusOptions = [{ value: '', label: 'Усі статуси' }];
-      const knownStatuses = ['Завершено', 'В процесі', 'Анонс', 'Відкладено', 'Закинуто', 'На перевірку', 'Субтитровано', 'Втрачено'];
-      const statsKeys = Object.keys(team.status_stats || {});
-      const allStatuses = Array.from(new Set([...knownStatuses, ...statsKeys])).filter(s => s && s !== 'Невідомо');
-      allStatuses.forEach(s => {
-        statusOptions.push({ value: s, label: s });
-      });
+      const statusOptions = buildStatusFilterOptions(team.status_stats);
 
       teamStatusSelectInstance = createCustomSelect({
         container: statusContainer,
@@ -1283,8 +1169,10 @@ export async function renderTeamDetailView(params, query = {}, context = {}) {
       });
     });
 
-    // Status Progress Card Click / Keyboard Navigation
-    bindStatusProgressCardListeners(team);
+    // Status Progress Card Click Navigation
+    bindStatusProgressCardListeners('teamStatusProgressCard', (targetStatus) => {
+      handleTeamStatusSelect(team, targetStatus);
+    });
 
     // Members & Collaborators Toggle Buttons
     bindTeamRosterListeners(team);
