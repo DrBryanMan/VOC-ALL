@@ -5,8 +5,15 @@
 
 import { Api } from '../api.js';
 import { isAdminAuthenticated, promptAdminLogin } from './adminAuth.js';
-import { getFallbackCacheStatus, getFallbackSnapshotDate, syncFallbackCache } from '../helpers/fallbackClient.js';
-import { isStaticFallbackHost, withBase } from '../helpers/basePath.js';
+import {
+  downloadSectionAsJson,
+  getFallbackCacheStatus,
+  getFallbackManifest,
+  getFallbackSnapshotDate,
+  isOfflineMode,
+  syncFallbackCache,
+} from '../helpers/fallbackClient.js';
+import { isStaticFallbackHost } from '../helpers/basePath.js';
 
 let modalEl = null;
 let isGenerating = false;
@@ -21,6 +28,7 @@ const SECTION_LABELS = {
   posters: 'Постери',
   stats: 'Статистика',
   search_index: 'Пошуковий індекс',
+  hikka_tiny: 'Hikka Plus (Tiny)',
 };
 
 const SECTION_ICONS = {
@@ -31,7 +39,10 @@ const SECTION_ICONS = {
   posters: 'bi-images',
   stats: 'bi-bar-chart-line',
   search_index: 'bi-search',
+  hikka_tiny: 'bi-puzzle',
 };
+
+const EXTERNAL_SECTIONS = new Set(['hikka_tiny']);
 
 export function getOrCreateFallbackModal() {
   if (modalEl) return modalEl;
@@ -93,6 +104,7 @@ export function getOrCreateFallbackModal() {
         ${renderSectionCardSkeleton('posters', 'Постери')}
         ${renderSectionCardSkeleton('stats', 'Статистика')}
         ${renderSectionCardSkeleton('search_index', 'Пошуковий індекс')}
+        ${renderSectionCardSkeleton('hikka_tiny', 'Hikka Plus (Tiny)')}
       </div>
 
       <!-- Generation Section Controls -->
@@ -108,6 +120,7 @@ export function getOrCreateFallbackModal() {
             <button type="button" class="fallback-format-pill" data-sec="posters">Постери</button>
             <button type="button" class="fallback-format-pill" data-sec="stats">Статистика</button>
             <button type="button" class="fallback-format-pill" data-sec="search_index">Пошук</button>
+            <button type="button" class="fallback-format-pill" data-sec="hikka_tiny">Hikka Tiny</button>
           </div>
         </div>
 
@@ -221,11 +234,46 @@ export function getOrCreateFallbackModal() {
     });
   }
 
+  // Client-side decompressed .json download for static host or offline mode
+  const sectionsGrid = modalEl.querySelector('#fallbackSectionsGrid');
+  if (sectionsGrid) {
+    sectionsGrid.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.fallback-download-btn');
+      if (!btn || btn.classList.contains('is-disabled')) return;
+      if (!isStaticFallbackHost() && !isOfflineMode()) return;
+
+      e.preventDefault();
+      const secKey = btn.dataset.section;
+      if (!secKey) return;
+      const icon = btn.querySelector('i');
+      btn.classList.add('is-disabled');
+      if (icon) icon.className = 'bi bi-arrow-repeat spin';
+      try {
+        await downloadSectionAsJson(secKey);
+      } catch (err) {
+        const logBox = document.getElementById('fallbackLogBox');
+        if (logBox) {
+          logBox.textContent = `Помилка завантаження «${SECTION_LABELS[secKey] || secKey}»: ${err.message}`;
+        }
+      } finally {
+        if (btn.isConnected) btn.classList.remove('is-disabled');
+        if (icon && icon.isConnected) icon.className = 'bi bi-download';
+      }
+    });
+  }
+
   return modalEl;
+}
+
+function formatFallbackSize(sizeKb, sizeMb) {
+  if (sizeMb >= 1) return `${sizeMb.toFixed(2)} МБ`;
+  if (sizeKb > 0) return `${sizeKb.toFixed(1)} КБ`;
+  return '—';
 }
 
 function renderSectionCardSkeleton(secKey, secLabel) {
   const icon = SECTION_ICONS[secKey] || 'bi-folder2';
+  const downloadFile = secKey === 'hikka_tiny' ? 'hikka_tiny.json' : `${secKey}_fallback.json`;
   return `
     <div class="fallback-section-card" id="fallbackCard_${secKey}">
       <div class="fallback-card-header">
@@ -250,7 +298,7 @@ function renderSectionCardSkeleton(secKey, secLabel) {
         </div>
       </div>
       <div class="fallback-card-footer">
-        <a href="${isStaticFallbackHost() ? withBase(`data/fallback/${secKey}_fallback.json`) : `/api/v1/fallback/download/${secKey}`}" download="${secKey}_fallback.json" class="ui-btn fallback-download-btn" id="fallbackDownload_${secKey}">
+        <a href="/api/v1/fallback/download/${secKey}" data-section="${secKey}" download="${downloadFile}" class="ui-btn fallback-download-btn" id="fallbackDownload_${secKey}">
           <i class="bi bi-download"></i> <span>Завантажити</span>
         </a>
       </div>
@@ -321,7 +369,10 @@ async function refreshBrowserCacheStatus({ updateMissingBadges = false } = {}) {
     Object.keys(SECTION_ICONS).forEach((secKey) => {
       const badge = document.getElementById(`fallbackBadge_${secKey}`);
       if (badge) {
-        if (cachedSet.has(secKey)) {
+        if (EXTERNAL_SECTIONS.has(secKey)) {
+          badge.textContent = 'Індекс Hikka';
+          badge.className = 'fallback-status-badge badge-ready';
+        } else if (cachedSet.has(secKey)) {
           badge.textContent = 'У кеші';
           badge.className = 'fallback-status-badge badge-ready';
         } else {
@@ -343,11 +394,13 @@ async function refreshFallbackStatus() {
       dbStatusPill.className = 'fallback-db-status-pill online';
       dbStatusText.textContent = 'Автономний режим • Статичні JSON файли';
     }
-    const [cacheStatus, snapshotIso] = await Promise.all([
+    const [cacheStatus, manifest, snapshotIso] = await Promise.all([
       getFallbackCacheStatus(),
+      getFallbackManifest().catch(() => null),
       getFallbackSnapshotDate(),
     ]);
     const cachedSet = new Set(cacheStatus.cachedSections || []);
+    const manifestSections = manifest?.sections || {};
     const formattedDate = snapshotIso
       ? new Date(snapshotIso).toLocaleString('uk-UA', {
         day: '2-digit',
@@ -360,14 +413,29 @@ async function refreshFallbackStatus() {
 
     Object.keys(SECTION_ICONS).forEach((secKey) => {
       const badge = document.getElementById(`fallbackBadge_${secKey}`);
+      const countEl = document.getElementById(`fallbackCount_${secKey}`);
+      const sizeEl = document.getElementById(`fallbackSize_${secKey}`);
       const updatedEl = document.getElementById(`fallbackUpdated_${secKey}`);
       const downloadBtn = document.getElementById(`fallbackDownload_${secKey}`);
+      const secMeta = manifestSections[secKey];
       if (badge) {
-        badge.textContent = cachedSet.has(secKey) ? 'У кеші' : 'Доступний';
-        badge.className = 'fallback-status-badge badge-ready';
+        if (EXTERNAL_SECTIONS.has(secKey)) {
+          badge.textContent = secMeta ? 'Індекс Hikka' : 'Відсутній';
+          badge.className = secMeta ? 'fallback-status-badge badge-ready' : 'fallback-status-badge badge-missing';
+        } else {
+          badge.textContent = cachedSet.has(secKey) ? 'У кеші' : 'Доступний';
+          badge.className = 'fallback-status-badge badge-ready';
+        }
+      }
+      if (countEl && secMeta?.count != null) {
+        countEl.textContent = Number(secMeta.count).toLocaleString('uk-UA');
+      }
+      if (sizeEl && secMeta?.size_bytes) {
+        const kb = secMeta.size_bytes / 1024;
+        sizeEl.textContent = formatFallbackSize(kb, kb / 1024);
       }
       if (updatedEl) {
-        updatedEl.textContent = formattedDate;
+        updatedEl.textContent = secMeta?.updated_at || formattedDate;
       }
       if (downloadBtn) {
         downloadBtn.classList.remove('is-disabled');
@@ -426,7 +494,7 @@ async function refreshFallbackStatus() {
 
       if (sizeEl) {
         if (info.exists) {
-          sizeEl.textContent = info.size_mb > 0 ? `${info.size_mb} МБ` : `${info.size_kb} КБ`;
+          sizeEl.textContent = formatFallbackSize(Number(info.size_kb || 0), Number(info.size_mb || 0));
         } else {
           sizeEl.textContent = '—';
         }
@@ -511,7 +579,9 @@ async function handleGenerateFallback() {
       if (logBox) logBox.textContent = res.output;
     }
     await refreshFallbackStatus();
-    await syncFallbackCache(selectedSection, { force: true }).catch(() => undefined);
+    if (!EXTERNAL_SECTIONS.has(selectedSection)) {
+      await syncFallbackCache(selectedSection, { force: true }).catch(() => undefined);
+    }
     await refreshBrowserCacheStatus();
   } catch (err) {
     console.error('Fallback generation error:', err);

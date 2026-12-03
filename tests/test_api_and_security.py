@@ -590,6 +590,175 @@ class TestApiRoutesAndSSR(unittest.TestCase):
             missing_resp = self.client.post("/api/v1/admin/releases/999/increment-episode", json={}, headers=headers)
         self.assertEqual(missing_resp.status_code, 404)
 
+    def test_fallback_gzip_serving_manifest_and_download(self):
+        import gzip as gzip_mod
+        import json as json_mod
+        import tempfile
+
+        from backend.app.services import fallback_service
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            sample_payload = {
+                "metadata": {"section": "teams", "version": "2.0.0", "total_items": 1},
+                "items": [{"id": 1, "name": "Test Team"}],
+            }
+            raw_bytes = json_mod.dumps(sample_payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            gz_bytes = gzip_mod.compress(raw_bytes * 40, compresslevel=9, mtime=0)
+            gz_real = gzip_mod.compress(raw_bytes, compresslevel=9, mtime=0)
+            (tmp_dir / "teams_fallback.json.gz").write_bytes(gz_real)
+            (tmp_dir / "large_fallback.json.gz").write_bytes(gz_bytes)
+            (tmp_dir / "manifest.json").write_text(
+                json_mod.dumps({
+                    "version": "2.0.0",
+                    "generated_at": "2026-12-03T18:00:00",
+                    "sections": {
+                        "teams": {
+                            "file": "teams_fallback.json.gz",
+                            "sha256": "abc123",
+                            "size_bytes": len(gz_real),
+                            "raw_bytes": len(raw_bytes),
+                            "count": 1,
+                            "updated_at": "2026-12-03 18:00:00",
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+
+            with (
+                patch.object(app_main, "fallback_dir", tmp_dir),
+                patch.object(fallback_service, "FALLBACK_DIR", tmp_dir),
+                patch.object(fallback_service, "MANIFEST_FILE", tmp_dir / "manifest.json"),
+                patch.object(fallback_service, "is_db_connected", return_value=False),
+            ):
+                m_resp = self.client.get("/data/fallback/manifest.json")
+                self.assertEqual(m_resp.status_code, 200)
+                self.assertEqual(m_resp.headers.get("cache-control"), "no-cache")
+                self.assertEqual(m_resp.json()["version"], "2.0.0")
+
+                gz_resp = self.client.get("/data/fallback/large_fallback.json.gz")
+                self.assertEqual(gz_resp.status_code, 200)
+                self.assertEqual(gz_resp.headers.get("content-type"), "application/gzip")
+                self.assertIsNone(gz_resp.headers.get("content-encoding"))
+                self.assertEqual(gz_resp.content[:2], b"\x1f\x8b")
+
+                dl_resp = self.client.get("/api/v1/fallback/download/teams")
+                self.assertEqual(dl_resp.status_code, 200)
+                self.assertIn("teams_fallback.json", dl_resp.headers.get("content-disposition", ""))
+                self.assertEqual(dl_resp.json()["items"][0]["name"], "Test Team")
+
+                st_resp = self.client.get("/api/v1/fallback/status")
+                self.assertEqual(st_resp.status_code, 200)
+                self.assertEqual(st_resp.json()["sections"]["teams"]["count"], 1)
+
+    def test_hikka_tiny_builder_v2_gzip_and_download(self):
+        import gzip as gzip_mod
+        import json as json_mod
+        import tempfile
+
+        from backend.app.services import fallback_service
+        from backend.app.services.hikka_tiny_builder import build_hikka_tiny
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+
+            def write_gz(name, payload):
+                raw = json_mod.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                (tmp_dir / f"{name}_fallback.json.gz").write_bytes(gzip_mod.compress(raw, 9, mtime=0))
+
+            write_gz("teams", {
+                "metadata": {"section": "teams", "version": "2.0.0", "total_items": 2},
+                "items": [
+                    {"id": 10, "name": "NewTeam", "logo": "https://img/new.webp"},
+                    {"id": 20, "name": "SubTeam", "logo": None},
+                ],
+            })
+            write_gz("anime", {
+                "metadata": {"section": "anime", "version": "2.0.0", "generated_at": "2026-12-03T20:00:00", "total_items": 2},
+                "items": [
+                    {"id": 100, "title": "Frieren", "hikka_slug": "sousou-no-frieren"},
+                    {"id": 101, "title": "No Slug"},
+                ],
+            })
+            write_gz("releases", {
+                "metadata": {"section": "releases", "version": "2.0.0", "total_items": 3},
+                "items": [
+                    {
+                        "id": 1,
+                        "title": "Alt dub",
+                        "status": "В процесі",
+                        "is_pseudo_dropped": True,
+                        "episodes": "6",
+                        "dub_info": ["Фандаб"],
+                        "sub_info": ["Відсутні"],
+                        "voice_count": 3,
+                        "were_watch": [{"name": "ТҐ", "color": "gray"}],
+                        "torrent_links": [
+                            {"href": "https://t/1", "status": "active"},
+                            {"href": "https://t/2", "status": "dead"},
+                        ],
+                        "version_name": "BD",
+                        "episodes_last_update": "2026-12-01T12:00:00",
+                        "teams": [[10, 0, "", "OldTeam"]],
+                        "anime_ids": [100],
+                    },
+                    {
+                        "id": 2,
+                        "title": "Primary subs only",
+                        "status": "Субтитровано",
+                        "episodes_sub": "12",
+                        "dub_info": ["Субтитри"],
+                        "is_primary_version": True,
+                        "teams": [[20]],
+                        "anime_ids": [100],
+                    },
+                ],
+            })
+
+            res = build_hikka_tiny(src_dir=tmp_dir)
+            self.assertEqual(res["count"], 1)
+            self.assertEqual(res["teams_count"], 2)
+
+            tiny = json_mod.loads((tmp_dir / "hikka_tiny.json").read_text(encoding="utf-8"))
+            self.assertEqual(tiny["v"], 1)
+            self.assertEqual(tiny["at"], "2026-12-03T20:00:00")
+            self.assertEqual(tiny["teams"]["10"], ["NewTeam", "https://img/new.webp"])
+            self.assertEqual(tiny["teams"]["20"], ["SubTeam", None])
+
+            entry = tiny["anime"]["sousou-no-frieren"]
+            self.assertEqual(entry["id"], 100)
+            self.assertEqual(len(entry["r"]), 2)
+
+            # Primary version sorted first (id=2), then alt (id=1)
+            r_sub, r_alt = entry["r"][0], entry["r"][1]
+            self.assertEqual(r_sub["id"], 2)
+            self.assertNotIn("alt", r_sub)
+            self.assertNotIn("d", r_sub)
+            self.assertEqual(r_sub["sb"], 1)
+
+            self.assertEqual(r_alt["id"], 1)
+            self.assertEqual(r_alt["alt"], 1)
+            self.assertEqual(r_alt["s"], "Закинуто")
+            self.assertEqual(r_alt["n"], "OldTeam")
+            self.assertEqual(r_alt["d"], 1)
+            self.assertNotIn("sb", r_alt)
+            self.assertEqual(r_alt["vc"], 3)
+            self.assertEqual(r_alt["w"], ["ТҐ"])
+            self.assertEqual(r_alt["tor"], 1)
+            self.assertEqual(r_alt["ver"], "BD")
+            self.assertEqual(r_alt["u"], "2026-12-01")
+
+            with (
+                patch.object(fallback_service, "FALLBACK_DIR", tmp_dir),
+                patch.object(fallback_service, "MANIFEST_FILE", tmp_dir / "manifest.json"),
+                patch.object(fallback_service, "is_db_connected", return_value=False),
+            ):
+                dl = self.client.get("/api/v1/fallback/download/hikka_tiny")
+                self.assertEqual(dl.status_code, 200)
+                self.assertIn('filename="hikka_tiny.json"', dl.headers.get("content-disposition", ""))
+                self.assertEqual(dl.json()["anime"]["sousou-no-frieren"]["id"], 100)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

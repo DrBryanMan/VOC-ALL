@@ -325,6 +325,117 @@
   border-style: dashed;
 }
 
+.member-empty-hint {
+  font-size: var(--font-size-caption);
+  color: var(--text-tertiary);
+}
+
+/* Quick-add Collaborator Suggestions in Team Edit Modal */
+.member-suggestions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-large);
+}
+
+.member-suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.member-suggestions-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.member-suggestions-title i {
+  color: var(--accent-primary);
+}
+
+.member-suggestions-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border-control);
+  background: var(--bg-control);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.member-suggestions-more-btn:hover {
+  background: var(--bg-control-hover);
+  color: var(--text-primary);
+  border-color: var(--border-control-hover);
+}
+
+.member-suggestions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-block-size: 220px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-inline-end: 2px;
+}
+
+.member-suggestion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 10px;
+  border-radius: var(--radius-medium);
+  background: var(--bg-control);
+  border: 1px solid var(--border-control);
+  font-size: var(--font-size-caption);
+  color: var(--text-primary);
+  max-inline-size: 100%;
+}
+
+.member-suggestion-name {
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 160px;
+}
+
+.member-suggestion-count {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  padding: 1px 5px;
+  border-radius: var(--radius-small);
+  background: var(--bg-card-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.member-suggestion-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.member-suggestion-add-btn {
+  margin-left: 0;
+}
+
 
 /* Image Upload Cards & Previews */
 .image-upload-card {

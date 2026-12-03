@@ -3,47 +3,33 @@
   "trigger": "scheduled",
   "site": "all",
   "mode": "smart_incremental",
-  "started_at": "2026-12-02 20:00:05",
-  "finished_at": "2026-12-02 20:00:32",
-  "total_scraped": 535,
-  "new_items": 5,
-  "updated_items": 530,
+  "started_at": "2026-12-03 20:00:09",
+  "finished_at": "2026-12-03 20:00:29",
+  "total_scraped": 524,
+  "new_items": 3,
+  "updated_items": 521,
   "new_items_list": [
     {
-      "id": 53059,
-      "title": "Певний науковий Рейкотрон",
+      "id": 53602,
+      "title": "Карамельний Мед",
       "site": "anitube",
-      "url": "https://anitube.in.ua/6231-pevniy-naukoviy-reykotron-3-sezon.html",
-      "poster_url": "https://anitube.in.ua/uploads/mini/full-news-poster/9/aa31ea8457f88ad4d555c2ff09888c.jpg"
+      "url": "https://anitube.in.ua/6232-karamelniy-med.html",
+      "poster_url": "https://anitube.in.ua/uploads/mini/full-news-poster/1/a5b4e9240c678d591a21b257edbb86.jpg"
     },
     {
-      "id": 53066,
-      "title": "Лисичка, що пов’язує долі",
-      "site": "anitube",
-      "url": "https://anitube.in.ua/6230-lisichka-scho-povyazuye-dol-3-sezon-1-chastina.html",
-      "poster_url": "https://anitube.in.ua/uploads/mini/full-news-poster/e/518f0b0561b7997889323fd3dacda5.jpg"
-    },
-    {
-      "id": 53067,
-      "title": "Лисичка, що пов’язує долі",
-      "site": "anitube",
-      "url": "https://anitube.in.ua/6229-lisichka-scho-povyazuye-dol-2-sezon.html",
-      "poster_url": "https://anitube.in.ua/uploads/mini/full-news-poster/6/11bba1eacffccaf9b2bba344ce7318.jpg"
-    },
-    {
-      "id": 53074,
-      "title": "Родом з Абіса: Мандрівні сутінки",
-      "site": "anitube",
-      "url": "https://anitube.in.ua/6227-rodom-z-absa-mandrvn-sutnki.html",
-      "poster_url": "https://anitube.in.ua/uploads/mini/full-news-poster/6/ab29ba86807e79b0a467b82f1107d5.jpg"
-    },
-    {
-      "id": 53118,
-      "title": "Певний науковий Рейкотрон",
+      "id": 53633,
+      "title": "Срібний Лис",
       "site": "uakino",
-      "url": "https://uakino.best/animeukr/anime-series/37554-pevnyi-naukovyi-reikotron-3-sezon.html",
-      "poster_url": "https://uakino.best/uploads/mini/mainpics/84/e92d1745cf5edee2480ffaec26750d.webp"
+      "url": "https://uakino.best/animeukr/anime-series/37576-sribnyi-lys-1-sezon.html",
+      "poster_url": "https://uakino.best/uploads/mini/mainpics/94/1b160d8c25d3a62238caf4df453cbf.webp"
+    },
+    {
+      "id": 53646,
+      "title": "Щаслива зірка",
+      "site": "uakino",
+      "url": "https://uakino.best/animeukr/anime-series/37568-shchaslyva-zirka-laki-star-1-sezon.html",
+      "poster_url": "https://uakino.best/uploads/mini/mainpics/a4/ab452ea2224a605d032b775a46236d.webp"
     }
   ],
-  "message": "Парсинг завершено! Опрацьовано: 535, нових до опрацювання: 5, оновлено: 530"
+  "message": "Парсинг завершено! Опрацьовано: 524, нових до опрацювання: 3, оновлено: 521"
 }

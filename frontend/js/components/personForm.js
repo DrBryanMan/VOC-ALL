@@ -5,7 +5,7 @@
 
 import { Api } from '../api.js';
 import { isAdminAuthenticated, promptAdminLogin } from './adminAuth.js';
-import { escapeAttr, showToast, initTagInput, initImageDropZone } from './animeForm.js';
+import { escapeHtml, escapeAttr, showToast, initTagInput, initImageDropZone } from './animeForm.js';
 import { PERSON_ROLES as POPULAR_ROLES } from '../helpers/metaOptions.js';
 import { createManagedModal, setupModalDismiss } from '../helpers/modalUtils.js';
 
@@ -20,6 +20,8 @@ export async function openPersonEditModal(person, onSaved) {
   const initialRoles = Array.isArray(person.roles) ? [...person.roles] : [];
   const initialSynonyms = Array.isArray(person.synonyms) ? [...person.synonyms] : [];
   let selectedTeams = Array.isArray(person.teams) ? person.teams.map(t => ({ id: t.id, name: t.name, logo: t.logo, is_current: t.is_current !== false })) : [];
+  const personReleaseTeams = Array.isArray(person.release_teams) ? person.release_teams : [];
+  let showAllTeamSuggestions = false;
   let currentAvatar = person.avatar || '';
   let currentCover = person.cover || '';
 
@@ -192,6 +194,16 @@ export async function openPersonEditModal(person, onSaved) {
                   <input type="text" id="personTeamSearchInput" class="ui-input" placeholder="Почніть вводити назву команди для додавання...">
                   <div id="personTeamDropdown" class="picker-dropdown is-hidden"></div>
                 </div>
+              </div>
+              <div id="personTeamSuggestionsWrap" class="member-suggestions-wrap" style="display: none;">
+                <div class="member-suggestions-header">
+                  <span class="member-suggestions-title">
+                    <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+                    <span>Команди зі спільними роботами — додати в 1 клік</span>
+                  </span>
+                  <button type="button" id="togglePersonTeamSuggestionsBtn" class="member-suggestions-more-btn" style="display: none;"></button>
+                </div>
+                <div id="personTeamSuggestionsList" class="member-suggestions-list"></div>
               </div>
             </div>
 
@@ -458,11 +470,84 @@ export async function openPersonEditModal(person, onSaved) {
   const selectedTeamsBox = modal.querySelector('#personSelectedTeamsBox');
   const teamSearchInput = modal.querySelector('#personTeamSearchInput');
   const teamDropdown = modal.querySelector('#personTeamDropdown');
+  const teamSuggestionsWrap = modal.querySelector('#personTeamSuggestionsWrap');
+  const teamSuggestionsList = modal.querySelector('#personTeamSuggestionsList');
+  const toggleTeamSuggestionsBtn = modal.querySelector('#togglePersonTeamSuggestionsBtn');
+  const INITIAL_TEAM_SUGGESTIONS_LIMIT = 12;
+
+  function updateTeamSuggestions() {
+    if (!teamSuggestionsWrap || !teamSuggestionsList) return;
+    const selectedIds = new Set(selectedTeams.map((t) => t.id));
+    const available = personReleaseTeams.filter((t) => !selectedIds.has(t.id));
+
+    if (!available.length) {
+      teamSuggestionsWrap.style.display = 'none';
+      teamSuggestionsList.innerHTML = '';
+      return;
+    }
+
+    teamSuggestionsWrap.style.display = 'flex';
+    const visible = showAllTeamSuggestions ? available : available.slice(0, INITIAL_TEAM_SUGGESTIONS_LIMIT);
+
+    teamSuggestionsList.innerHTML = visible.map((t) => {
+      const count = Number(t.count || 0).toLocaleString('uk-UA');
+      return `
+        <div class="member-suggestion-chip">
+          <span class="member-suggestion-name" title="${escapeAttr(t.name)}">${escapeHtml(t.name)}</span>
+          <span class="member-suggestion-count mono-num" title="Кількість спільних релізів">${count}</span>
+          <div class="member-suggestion-actions">
+            <button type="button" class="chip-status-toggle-btn is-current member-suggestion-add-btn" data-id="${t.id}" data-current="true" title="Додати ${escapeAttr(t.name)} як поточну команду">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> Поточна
+            </button>
+            <button type="button" class="chip-status-toggle-btn is-former member-suggestion-add-btn" data-id="${t.id}" data-current="false" title="Додати ${escapeAttr(t.name)} як колишню команду">
+              <i class="bi bi-clock-history" aria-hidden="true"></i> Колишня
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    teamSuggestionsList.querySelectorAll('.member-suggestion-add-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tid = parseInt(btn.dataset.id, 10);
+        const isCurrent = btn.dataset.current === 'true';
+        const teamItem = personReleaseTeams.find((t) => t.id === tid);
+        if (teamItem && !selectedTeams.some((t) => t.id === tid)) {
+          selectedTeams.push({
+            id: teamItem.id,
+            name: teamItem.name,
+            logo: teamItem.logo || null,
+            is_current: isCurrent,
+          });
+          updateSelectedTeams();
+        }
+      });
+    });
+
+    if (toggleTeamSuggestionsBtn) {
+      if (available.length > INITIAL_TEAM_SUGGESTIONS_LIMIT) {
+        toggleTeamSuggestionsBtn.style.display = 'inline-flex';
+        toggleTeamSuggestionsBtn.innerHTML = showAllTeamSuggestions
+          ? 'Згорнути'
+          : `Показати всі (<span class="mono-num">${available.length.toLocaleString('uk-UA')}</span>)`;
+      } else {
+        toggleTeamSuggestionsBtn.style.display = 'none';
+      }
+    }
+  }
+
+  if (toggleTeamSuggestionsBtn) {
+    toggleTeamSuggestionsBtn.addEventListener('click', () => {
+      showAllTeamSuggestions = !showAllTeamSuggestions;
+      updateTeamSuggestions();
+    });
+  }
 
   function updateSelectedTeams() {
     teamsCountBadge.textContent = selectedTeams.length;
     if (selectedTeams.length === 0) {
-      selectedTeamsBox.innerHTML = '<span style="font-size: 12px; color: var(--text-tertiary);">Команд не обрано</span>';
+      selectedTeamsBox.innerHTML = '<span class="member-empty-hint">Команд не обрано</span>';
+      updateTeamSuggestions();
       return;
     }
 
@@ -470,13 +555,13 @@ export async function openPersonEditModal(person, onSaved) {
       const isCur = team.is_current !== false;
       return `
         <div class="picker-chip ${isCur ? 'is-current' : 'is-former'}">
-          <i class="bi bi-people"></i>
+          <i class="bi bi-people" aria-hidden="true"></i>
           <span>${escapeAttr(team.name)}</span>
           <button type="button" class="chip-status-toggle-btn ${isCur ? 'is-current' : 'is-former'}" data-index="${idx}" title="${isCur ? 'Поточна команда (натисніть, щоб змінити на колишню)' : 'Колишня команда (натисніть, щоб зробити поточною)'}">
-            ${isCur ? '<i class="bi bi-check2"></i> Поточна' : '<i class="bi bi-clock-history"></i> Колишня'}
+            ${isCur ? '<i class="bi bi-check2" aria-hidden="true"></i> Поточна' : '<i class="bi bi-clock-history" aria-hidden="true"></i> Колишня'}
           </button>
           <button type="button" class="picker-chip-remove" data-index="${idx}" title="Прибрати команду">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
           </button>
         </div>
       `;
@@ -500,6 +585,8 @@ export async function openPersonEditModal(person, onSaved) {
         updateSelectedTeams();
       });
     });
+
+    updateTeamSuggestions();
   }
 
   updateSelectedTeams();

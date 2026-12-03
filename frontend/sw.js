@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'voc-all-shell-v7';
-const FALLBACK_CACHE = 'voc-all-fallback-v1';
+const SHELL_CACHE = 'voc-all-shell-v8';
+const FALLBACK_CACHE = 'voc-all-fallback-v2';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, FALLBACK_CACHE]);
 
 function getScopePath() {
@@ -63,8 +63,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Fallback JSON files: network-first with persistent cache backup
-  if (relPath.startsWith('/data/fallback/')) {
+  // Fallback manifest: network-first so client always checks fresh hashes when online
+  if (relPath === '/data/fallback/manifest.json') {
     event.respondWith(
       (async () => {
         const fallbackCache = await caches.open(FALLBACK_CACHE);
@@ -77,7 +77,43 @@ self.addEventListener('fetch', (event) => {
           const cached = await fallbackCache.match(request);
           return cached || res;
         } catch {
-          const cached = await fallbackCache.match(request) || await caches.match(request);
+          const cached = await fallbackCache.match(request);
+          if (cached) return cached;
+          return new Response(
+            JSON.stringify({ detail: 'Маніфест фолбеку ще не кешовано' }),
+            {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            }
+          );
+        }
+      })()
+    );
+    return;
+  }
+
+  // Fallback section archives (.json.gz): Cache-First for instant loads;
+  // bypass cache on explicit no-cache/reload sync requests from syncFallbackCache
+  if (relPath.startsWith('/data/fallback/')) {
+    const bypassCache = request.cache === 'no-cache' || request.cache === 'reload';
+    event.respondWith(
+      (async () => {
+        const fallbackCache = await caches.open(FALLBACK_CACHE);
+        if (!bypassCache) {
+          const cached = await fallbackCache.match(request);
+          if (cached) {
+            return cached;
+          }
+        }
+        try {
+          const res = await fetch(request);
+          if (res.ok && !bypassCache) {
+            fallbackCache.put(request, res.clone()).catch(() => undefined);
+          }
+          return res;
+        } catch {
+          const cached = await fallbackCache.match(request);
           if (cached) {
             return cached;
           }

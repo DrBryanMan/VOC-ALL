@@ -2,18 +2,17 @@
 API endpoints for JSON Database Fallback tool.
 """
 
-from pathlib import Path
 from typing import Optional
 from pydantic import BaseModel
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
 from backend.app.security import require_admin
 from backend.app.services.fallback_service import (
     get_fallback_status,
     generate_fallback,
+    read_section_json_bytes,
     SECTIONS_FILES,
-    FALLBACK_DIR,
 )
 
 router = APIRouter(prefix="/fallback", tags=["Database Fallback"])
@@ -51,17 +50,20 @@ def run_generation(
 
 @router.get("/download/{section}")
 def download_section_file(section: str):
-    """Дозволяє завантажити JSON файл резервної копії для вказаного розділу."""
-    filename = SECTIONS_FILES.get(section)
-    if not filename:
+    """Дозволяє завантажити розпакований JSON файл резервної копії для вказаного розділу."""
+    if section not in SECTIONS_FILES:
         raise HTTPException(status_code=400, detail=f"Невідомий розділ '{section}'")
 
-    file_path = FALLBACK_DIR / filename
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail=f"Файл {filename} ще не згенеровано")
+    json_bytes = read_section_json_bytes(section)
+    if json_bytes is None:
+        raise HTTPException(status_code=404, detail=f"Файл розділу '{section}' ще не згенеровано")
 
-    return FileResponse(
-        path=file_path,
-        filename=filename,
-        media_type="application/json",
+    download_name = "hikka_tiny.json" if section == "hikka_tiny" else f"{section}_fallback.json"
+    return Response(
+        content=json_bytes,
+        media_type="application/json; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{download_name}"',
+            "Cache-Control": "no-cache",
+        },
     )

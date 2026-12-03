@@ -114,6 +114,42 @@ images_dir = Path(__file__).resolve().parent.parent.parent / "images"
 if images_dir.exists():
     app.mount("/images", StaticFiles(directory=str(images_dir)), name="images")
 
+# Serve fallback manifest & pre-compressed .json.gz with proper Content-Type
+# so GZipMiddleware does not double-compress .gz files and browsers cache compact payloads
+fallback_dir = settings.BASE_DIR / "data" / "fallback"
+
+
+@app.get("/data/fallback/{filename}", include_in_schema=False)
+async def serve_fallback_asset(filename: str):
+    if "/" in filename or "\\" in filename or ".." in filename:
+        return JSONResponse({"detail": "Invalid filename"}, status_code=400)
+    target = (fallback_dir / filename).resolve()
+    try:
+        target.relative_to(fallback_dir.resolve())
+    except ValueError:
+        return JSONResponse({"detail": "Invalid filename"}, status_code=400)
+    if not target.is_file():
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+
+    if filename == "manifest.json":
+        return FileResponse(
+            target,
+            media_type="application/json",
+            headers={"Cache-Control": "no-cache"},
+        )
+    if filename.endswith(".json.gz"):
+        return FileResponse(
+            target,
+            media_type="application/gzip",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+    return FileResponse(
+        target,
+        media_type="application/json",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
 # Mount data directory for static fallback downloads
 data_dir = settings.BASE_DIR / "data"
 if data_dir.exists():

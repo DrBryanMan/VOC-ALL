@@ -26,6 +26,8 @@ export async function openTeamEditModal(team, onSaved) {
   let activeTeamTypes = Array.isArray(team.type_team) ? [...team.type_team] : [];
   let activeActivities = Array.isArray(team.type_activity) ? [...team.type_activity] : [];
   let selectedMembers = Array.isArray(team.members) ? team.members.map(m => ({ id: m.id, name: m.name, avatar: m.avatar, is_current: m.is_current !== false })) : [];
+  const teamCollaborators = Array.isArray(team.collaborators) ? team.collaborators : [];
+  let showAllMemberSuggestions = false;
   let currentLogo = team.logo || '';
   let currentCover = team.cover || '';
 
@@ -226,6 +228,16 @@ export async function openTeamEditModal(team, onSaved) {
                   <div id="teamMemberDropdown" class="picker-dropdown is-hidden"></div>
                 </div>
               </div>
+            </div>
+            <div id="teamMemberSuggestionsWrap" class="member-suggestions-wrap" style="display: none;">
+              <div class="member-suggestions-header">
+                <span class="member-suggestions-title">
+                  <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+                  <span>Часто співпрацюють із командою — додати в 1 клік</span>
+                </span>
+                <button type="button" id="toggleMemberSuggestionsBtn" class="member-suggestions-more-btn" style="display: none;"></button>
+              </div>
+              <div id="teamMemberSuggestionsList" class="member-suggestions-list"></div>
             </div>
           </div>
         </div>
@@ -1021,11 +1033,84 @@ export async function openTeamEditModal(team, onSaved) {
   const selectedMembersBox = modal.querySelector('#teamSelectedMembersBox');
   const memberSearchInput = modal.querySelector('#teamMemberSearchInput');
   const memberDropdown = modal.querySelector('#teamMemberDropdown');
+  const memberSuggestionsWrap = modal.querySelector('#teamMemberSuggestionsWrap');
+  const memberSuggestionsList = modal.querySelector('#teamMemberSuggestionsList');
+  const toggleMemberSuggestionsBtn = modal.querySelector('#toggleMemberSuggestionsBtn');
+  const INITIAL_SUGGESTIONS_LIMIT = 12;
+
+  function updateCollaboratorSuggestions() {
+    if (!memberSuggestionsWrap || !memberSuggestionsList) return;
+    const selectedIds = new Set(selectedMembers.map((m) => m.id));
+    const available = teamCollaborators.filter((c) => !selectedIds.has(c.id));
+
+    if (!available.length) {
+      memberSuggestionsWrap.style.display = 'none';
+      memberSuggestionsList.innerHTML = '';
+      return;
+    }
+
+    memberSuggestionsWrap.style.display = 'flex';
+    const visible = showAllMemberSuggestions ? available : available.slice(0, INITIAL_SUGGESTIONS_LIMIT);
+
+    memberSuggestionsList.innerHTML = visible.map((c) => {
+      const count = Number(c.works_count || 0).toLocaleString('uk-UA');
+      return `
+        <div class="member-suggestion-chip">
+          <span class="member-suggestion-name" title="${escapeAttr(c.name)}">${escapeHtml(c.name)}</span>
+          <span class="member-suggestion-count mono-num" title="Кількість спільних релізів">${count}</span>
+          <div class="member-suggestion-actions">
+            <button type="button" class="chip-status-toggle-btn is-current member-suggestion-add-btn" data-id="${c.id}" data-current="true" title="Додати ${escapeAttr(c.name)} як активного учасника">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> Учасник
+            </button>
+            <button type="button" class="chip-status-toggle-btn is-former member-suggestion-add-btn" data-id="${c.id}" data-current="false" title="Додати ${escapeAttr(c.name)} як колишнього учасника">
+              <i class="bi bi-clock-history" aria-hidden="true"></i> Колишній
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    memberSuggestionsList.querySelectorAll('.member-suggestion-add-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = parseInt(btn.dataset.id, 10);
+        const isCurrent = btn.dataset.current === 'true';
+        const collab = teamCollaborators.find((c) => c.id === pid);
+        if (collab && !selectedMembers.some((m) => m.id === pid)) {
+          selectedMembers.push({
+            id: collab.id,
+            name: collab.name,
+            avatar: collab.avatar || null,
+            is_current: isCurrent,
+          });
+          updateSelectedMembers();
+        }
+      });
+    });
+
+    if (toggleMemberSuggestionsBtn) {
+      if (available.length > INITIAL_SUGGESTIONS_LIMIT) {
+        toggleMemberSuggestionsBtn.style.display = 'inline-flex';
+        toggleMemberSuggestionsBtn.innerHTML = showAllMemberSuggestions
+          ? 'Згорнути'
+          : `Показати всіх (<span class="mono-num">${available.length.toLocaleString('uk-UA')}</span>)`;
+      } else {
+        toggleMemberSuggestionsBtn.style.display = 'none';
+      }
+    }
+  }
+
+  if (toggleMemberSuggestionsBtn) {
+    toggleMemberSuggestionsBtn.addEventListener('click', () => {
+      showAllMemberSuggestions = !showAllMemberSuggestions;
+      updateCollaboratorSuggestions();
+    });
+  }
 
   function updateSelectedMembers() {
     membersCountBadge.textContent = selectedMembers.length;
     if (selectedMembers.length === 0) {
-      selectedMembersBox.innerHTML = '<span style="font-size: 12px; color: var(--text-tertiary);">Учасників не додано</span>';
+      selectedMembersBox.innerHTML = '<span class="member-empty-hint">Учасників не додано</span>';
+      updateCollaboratorSuggestions();
       return;
     }
 
@@ -1033,13 +1118,13 @@ export async function openTeamEditModal(team, onSaved) {
       const isCur = m.is_current !== false;
       return `
         <div class="picker-chip ${isCur ? 'is-current' : 'is-former'}">
-          <i class="bi bi-person"></i>
+          <i class="bi bi-person" aria-hidden="true"></i>
           <span>${escapeAttr(m.name)}</span>
           <button type="button" class="chip-status-toggle-btn ${isCur ? 'is-current' : 'is-former'}" data-index="${idx}" title="${isCur ? 'Активний учасник (натисніть, щоб позначити колишнім)' : 'Колишній учасник (натисніть, щоб зробити активним)'}">
-            ${isCur ? '<i class="bi bi-check2"></i> Активний' : '<i class="bi bi-clock-history"></i> Колишній'}
+            ${isCur ? '<i class="bi bi-check2" aria-hidden="true"></i> Активний' : '<i class="bi bi-clock-history" aria-hidden="true"></i> Колишній'}
           </button>
           <button type="button" class="picker-chip-remove" data-index="${idx}" title="Прибрати зі складу">
-            <i class="bi bi-x-circle-fill"></i>
+            <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
           </button>
         </div>
       `;
@@ -1063,6 +1148,8 @@ export async function openTeamEditModal(team, onSaved) {
         updateSelectedMembers();
       });
     });
+
+    updateCollaboratorSuggestions();
   }
 
   updateSelectedMembers();
@@ -1078,7 +1165,7 @@ export async function openTeamEditModal(team, onSaved) {
         return;
       }
 
-      teamDebounce = setTimeout(async () => {
+      memberDebounce = setTimeout(async () => {
         try {
           const res = await Api.search(q, 'people', 8);
           const items = res?.people || res?.results || [];

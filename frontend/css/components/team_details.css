@@ -251,6 +251,13 @@
    Team Members Section
    ========================================================================== */
 
+.team-roster-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
 .team-members-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
@@ -259,14 +266,19 @@
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .team-roster-group {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-inline-size: 0;
+}
+
+.team-former-members-section {
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--border-subtle);
 }
 
 .team-members-header {
@@ -287,27 +299,24 @@
   margin: 0;
 }
 
-.team-collaborators-section {
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--border-subtle);
-}
-
-.team-collaborators-header {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.team-collaborators-title {
-  font-size: var(--font-size-body);
+.team-roster-subtitle {
+  font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
 }
 
-.team-collaborators-title i {
+.team-roster-subtitle i {
+  font-size: 13px;
+  color: var(--accent-primary);
+}
+
+.team-roster-subtitle.is-former i {
   color: var(--text-tertiary);
 }
 
@@ -362,25 +371,6 @@
 
 .team-collaborator-sep {
   opacity: 0.6;
-}
-
-.team-member-former-badge {
-  font-size: 10px;
-  font-weight: var(--font-weight-semibold, 600);
-  padding: 1px 5px;
-  border-radius: var(--radius-small);
-  background: rgba(234, 88, 12, 0.12);
-  color: #ea580c;
-  border: 1px solid rgba(234, 88, 12, 0.25);
-  margin-left: 4px;
-  vertical-align: middle;
-  display: inline-block;
-}
-
-[data-theme="dark"] .team-member-former-badge {
-  background: rgba(251, 146, 60, 0.16);
-  color: #fb923c;
-  border-color: rgba(251, 146, 60, 0.3);
 }
 
 .team-member-meta {

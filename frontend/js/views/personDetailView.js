@@ -672,7 +672,7 @@ export async function renderPersonDetailView(params, query = {}, context = {}) {
     const editPersonBtn = document.getElementById('editPersonBtn');
     if (editPersonBtn) {
       editPersonBtn.addEventListener('click', () => {
-        openPersonEditModal(person, () => {
+        openPersonEditModal(currentPersonData || person, () => {
           currentPersonData = null;
           renderPersonDetailView(params, currentPersonQuery, { isSamePath: false });
         });

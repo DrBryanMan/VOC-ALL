@@ -57,6 +57,7 @@ class TeamMemberBrief(BaseModel):
     avatar: Optional[str] = None
     works_count: int = 0
     is_current: bool = True
+    current_teams: List[str] = []
 
 
 class TeamCollaboratorBrief(BaseModel):

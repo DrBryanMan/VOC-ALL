@@ -302,7 +302,16 @@ class TeamRepository:
                 SELECT
                     p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar,
                     tm.is_current,
-                    COUNT(DISTINCT rt.release_id) AS works_count
+                    COUNT(DISTINCT rt.release_id) AS works_count,
+                    COALESCE(
+                        (SELECT array_agg(t2.name ORDER BY t2.name)
+                         FROM team_members tm2
+                         JOIN teams t2 ON t2.id = tm2.team_id
+                         WHERE tm2.person_id = p.id
+                           AND tm2.is_current IS TRUE
+                           AND tm2.team_id <> tm.team_id),
+                        '{}'::text[]
+                    ) AS current_teams
                 FROM team_members tm
                 JOIN people p ON p.id = tm.person_id
                 LEFT JOIN anime_release_people arp ON arp.person_id = p.id
@@ -314,7 +323,7 @@ class TeamRepository:
                     AND rt.team_id = tm.team_id
                     AND (rt.is_collab IS FALSE OR rt.is_collab IS NULL)
                 WHERE tm.team_id = %s
-                GROUP BY p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar, tm.is_current
+                GROUP BY p.id, p.notion_id, p.name, p.real_name, p.roles, p.avatar, tm.is_current, tm.team_id
                 ORDER BY tm.is_current DESC, works_count DESC, p.name ASC;
             """
             cur.execute(members_sql, (team_id,))

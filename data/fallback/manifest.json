@@ -1,0 +1,78 @@
+{
+  "version": "2.0.0",
+  "generated_at": "2026-12-03T20:14:20",
+  "sections": {
+    "releases": {
+      "file": "releases_fallback.json.gz",
+      "sha256": "70e30ce43bd1e3a2",
+      "size_bytes": 401000,
+      "raw_bytes": 3381574,
+      "count": 6587,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "anime": {
+      "file": "anime_fallback.json.gz",
+      "sha256": "3149160954f8de42",
+      "size_bytes": 1005850,
+      "raw_bytes": 4621637,
+      "count": 4538,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "teams": {
+      "file": "teams_fallback.json.gz",
+      "sha256": "2dbaf05846bc1cbe",
+      "size_bytes": 22676,
+      "raw_bytes": 134490,
+      "count": 284,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "people": {
+      "file": "people_fallback.json.gz",
+      "sha256": "527ec3febfdb6646",
+      "size_bytes": 41801,
+      "raw_bytes": 314491,
+      "count": 1759,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "posters": {
+      "file": "posters_fallback.json.gz",
+      "sha256": "3671d65576666f09",
+      "size_bytes": 115674,
+      "raw_bytes": 814552,
+      "count": 2289,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "stats": {
+      "file": "stats_fallback.json.gz",
+      "sha256": "219ef666108602ba",
+      "size_bytes": 104595,
+      "raw_bytes": 705234,
+      "count": 852,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "search_index": {
+      "file": "search_index_fallback.json.gz",
+      "sha256": "8c183871f9d8e132",
+      "size_bytes": 666220,
+      "raw_bytes": 2722102,
+      "count": 13168,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    },
+    "hikka_tiny": {
+      "file": "hikka_tiny.json",
+      "sha256": "9161c0e6e16185c9",
+      "size_bytes": 1009020,
+      "raw_bytes": 1009020,
+      "count": 4181,
+      "updated_at": "2026-12-03 20:14:20",
+      "generated_at": "2026-12-03T20:14:20"
+    }
+  }
+}
