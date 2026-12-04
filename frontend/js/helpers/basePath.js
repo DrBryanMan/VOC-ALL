@@ -43,8 +43,8 @@ export function isExcludedLocalPoster(rawPath) {
   if (!rawPath || typeof rawPath !== 'string') return false;
   const normalized = rawPath.trim();
   return (
-    normalized.startsWith('/images/Постери/')
-    || normalized.startsWith('images/Постери/')
-    || normalized.startsWith('Постери/')
+    normalized.startsWith('/images/Постери/Невідсортовані/')
+    || normalized.startsWith('images/Постери/Невідсортовані/')
+    || normalized.startsWith('Постери/Невідсортовані/')
   );
 }

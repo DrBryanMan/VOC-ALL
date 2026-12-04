@@ -675,10 +675,42 @@ class TestApiRoutesAndSSR(unittest.TestCase):
                 ],
             })
             write_gz("anime", {
-                "metadata": {"section": "anime", "version": "2.0.0", "generated_at": "2026-12-03T20:00:00", "total_items": 2},
+                "metadata": {"section": "anime", "version": "2.0.0", "generated_at": "2026-12-03T20:00:00", "total_items": 3},
                 "items": [
                     {"id": 100, "title": "Frieren", "hikka_slug": "sousou-no-frieren"},
                     {"id": 101, "title": "No Slug"},
+                    {"id": 102, "title": "Poster Only", "hikka_slug": "poster-only-slug"},
+                ],
+            })
+            write_gz("posters", {
+                "metadata": {"section": "posters", "version": "2.0.0", "total_items": 4},
+                "items": [
+                    {
+                        "id": 1,
+                        "anime_id": 100,
+                        "file_path": "Постери/Від команд/Amanogawa/frieren.webp",
+                        "author": "shelkin",
+                        "team": "Amanogawa",
+                    },
+                    {
+                        "id": 2,
+                        "anime_id": 100,
+                        "file_path": "Постери/Авторські/main.webp",
+                        "author": "Олехандро",
+                        "is_main": True,
+                    },
+                    {
+                        "id": 3,
+                        "anime_id": 100,
+                        "file_path": "Постери/Невідсортовані/ignored.webp",
+                        "author": "Ignored",
+                    },
+                    {
+                        "id": 4,
+                        "anime_id": 102,
+                        "file_path": "Постери/Від команд/GM/only.webp",
+                        "team": "Glass Moon",
+                    },
                 ],
             })
             write_gz("releases", {
@@ -695,9 +727,9 @@ class TestApiRoutesAndSSR(unittest.TestCase):
                         "voice_count": 3,
                         "were_watch": [{"name": "ТҐ", "color": "gray"}],
                         "torrent_links": [
-                            {"href": "https://toloka.to/t700867", "status": "active"},
-                            {"href": "https://toloka.to/t700868", "status": "dead"},
-                            {"href": "https://nyaa.si/download/1.torrent", "status": "active"},
+                            {"href": "https://toloka.to/t700867", "text": "WEBDLRip 1080p", "status": "active"},
+                            {"href": "https://toloka.to/t700868", "text": "Dead", "status": "dead"},
+                            {"href": "https://nyaa.si/download/1.torrent", "text": "Nyaa", "status": "active"},
                         ],
                         "version_name": "BD",
                         "episodes_last_update": "2026-12-01T12:00:00",
@@ -718,7 +750,7 @@ class TestApiRoutesAndSSR(unittest.TestCase):
             })
 
             res = build_hikka_tiny(src_dir=tmp_dir)
-            self.assertEqual(res["count"], 1)
+            self.assertEqual(res["count"], 2)
             self.assertEqual(res["teams_count"], 2)
 
             tiny = json_mod.loads((tmp_dir / "hikka_tiny.json").read_text(encoding="utf-8"))
@@ -730,6 +762,16 @@ class TestApiRoutesAndSSR(unittest.TestCase):
             entry = tiny["anime"]["sousou-no-frieren"]
             self.assertEqual(entry["id"], 100)
             self.assertEqual(len(entry["r"]), 2)
+            # Main poster first, Невідсортовані excluded
+            self.assertEqual(entry["p"], [
+                ["Постери/Авторські/main.webp", "Олехандро"],
+                ["Постери/Від команд/Amanogawa/frieren.webp", "shelkin (Amanogawa)"],
+            ])
+
+            poster_only = tiny["anime"]["poster-only-slug"]
+            self.assertEqual(poster_only["id"], 102)
+            self.assertEqual(poster_only["r"], [])
+            self.assertEqual(poster_only["p"], [["Постери/Від команд/GM/only.webp", "Glass Moon"]])
 
             # Primary version sorted first (id=2), then alt (id=1)
             r_sub, r_alt = entry["r"][0], entry["r"][1]
@@ -747,7 +789,7 @@ class TestApiRoutesAndSSR(unittest.TestCase):
             self.assertEqual(r_alt["vc"], 3)
             self.assertEqual(r_alt["w"], ["ТҐ"])
             self.assertEqual(r_alt["tor"], 2)
-            self.assertEqual(r_alt["tl"], ["https://toloka.to/t700867"])
+            self.assertEqual(r_alt["tl"], [["https://toloka.to/t700867", "WEBDLRip 1080p"]])
             self.assertEqual(r_alt["ver"], "BD")
             self.assertEqual(r_alt["u"], "2026-12-01")
 

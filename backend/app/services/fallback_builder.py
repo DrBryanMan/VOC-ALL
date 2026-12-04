@@ -1002,7 +1002,7 @@ def build_fallback_json(section: str = "all") -> dict:
         results["hikka_tiny"] = build_hikka_tiny_section()
     elif section in sections_map:
         results[section] = sections_map[section]()
-        if section in ("anime", "releases", "teams") and _can_build_hikka_tiny():
+        if section in ("anime", "releases", "teams", "posters") and _can_build_hikka_tiny():
             results["hikka_tiny"] = build_hikka_tiny_section()
     else:
         raise ValueError(f"Невідомий розділ '{section}'. Допустимі: {list(sections_map.keys()) + ['all']}")

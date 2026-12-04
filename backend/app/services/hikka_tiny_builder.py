@@ -4,9 +4,10 @@
 Hikka tiny index for VOC-ALL.
 
 Reads the existing fallback snapshot (data/fallback/anime_fallback.json.gz,
-releases_fallback.json.gz, and teams_fallback.json.gz; supports legacy .json too)
-and writes data/fallback/hikka_tiny.json — a compact index "hikka_slug -> releases"
-for the Hikka Plus browser extension (block «Українською» on hikka.io anime pages).
+releases_fallback.json.gz, teams_fallback.json.gz, and posters_fallback.json.gz;
+supports legacy .json too) and writes data/fallback/hikka_tiny.json — a compact
+index "hikka_slug -> releases & posters" for the Hikka Plus browser extension
+(block «Українською» on hikka.io anime pages).
 
 No DB access: automatically invoked by fallback_builder.py, or run standalone:
     python backend/app/services/hikka_tiny_builder.py
@@ -19,6 +20,9 @@ Format (keys are short on purpose; empty fields are omitted):
   "anime": {
     "<hikka_slug>": {
       "id": <VOC-ALL anime id>,          # link: https://drbryanman.github.io/VOC-ALL/#/anime/<id>
+      "p": [                             # optional: localized posters, main first
+        ["<file_path>", "<author or team>"]
+      ],
       "r": [                              # releases, primary versions first
         {
           "id": <release id>,             # link: .../#/release/<id>
@@ -31,7 +35,7 @@ Format (keys are short on purpose; empty fields are omitted):
           "w": ["ТҐ", "Сайт", ...],       # where to watch (were_watch names)
           "site": "<sitelink>", "fex": "<fexlink>",
           "tor": <active torrent links count>,
-          "tl": ["https://toloka.to/t...", ...],  # active Toloka links
+          "tl": [["https://toloka.to/t...", "<release label>"], ...],  # active Toloka links
           "ver": "<version name>", "alt": 1,   # alt = not the primary version
           "u": "YYYY-MM-DD"               # last episodes update
         }
@@ -127,8 +131,26 @@ def _extract_release_teams(
     return tids, custom
 
 
+def _is_excluded_poster_path(file_path: str) -> bool:
+    clean = file_path.strip().lstrip("/")
+    return (
+        clean.startswith("Постери/Невідсортовані/")
+        or clean.startswith("images/Постери/Невідсортовані/")
+    )
+
+
+def _format_poster_credit(poster: Dict[str, Any]) -> str:
+    author = str(poster.get("author") or "").strip()
+    team = str(poster.get("team") or "").strip()
+    if author and team:
+        if author.lower() == team.lower():
+            return author
+        return f"{author} ({team})"
+    return author or team
+
+
 def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Dict[str, Any]:
-    """Builds hikka_tiny.json from anime, releases, and teams fallback files."""
+    """Builds hikka_tiny.json from anime, releases, teams, and posters fallback files."""
     target_out = out_path if out_path is not None else (src_dir / "hikka_tiny.json")
 
     anime_data = load_section("anime", src_dir)
@@ -137,6 +159,10 @@ def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Di
         teams_data = load_section("teams", src_dir)
     except FileNotFoundError:
         teams_data = {"items": []}
+    try:
+        posters_data = load_section("posters", src_dir)
+    except FileNotFoundError:
+        posters_data = {"items": []}
 
     rel_version = str((releases_data.get("metadata") or {}).get("version") or "1.0.0")
     is_v2_releases = rel_version.startswith("2.")
@@ -144,6 +170,19 @@ def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Di
     teams_by_id: Dict[int, Dict[str, Any]] = {
         t["id"]: t for t in (teams_data.get("items") or []) if isinstance(t, dict) and "id" in t
     }
+
+    posters_by_anime: Dict[int, List[Dict[str, Any]]] = {}
+    posters_by_slug: Dict[str, List[Dict[str, Any]]] = {}
+    for p in (posters_data.get("items") or []):
+        if not isinstance(p, dict):
+            continue
+        fp = str(p.get("file_path") or "").strip()
+        if not fp or _is_excluded_poster_path(fp):
+            continue
+        if p.get("anime_id") is not None:
+            posters_by_anime.setdefault(p["anime_id"], []).append(p)
+        elif p.get("hikka_slug"):
+            posters_by_slug.setdefault(str(p["hikka_slug"]).strip(), []).append(p)
 
     releases_by_id: Dict[int, Dict[str, Any]] = {}
     releases_by_anime: Dict[int, List[Dict[str, Any]]] = {}
@@ -222,13 +261,16 @@ def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Di
                 if isinstance(x, dict) and x.get("status", "active") == "active"
             ]
             tor_count = len(active_torrents) or None
-            toloka_links: List[str] = []
+            toloka_links: List[List[str]] = []
             seen_tl = set()
             for x in active_torrents:
                 href = str(x.get("href") or "").strip()
                 if href and "toloka.to" in href.lower() and href not in seen_tl:
                     seen_tl.add(href)
-                    toloka_links.append(href)
+                    label = str(x.get("text") or "").strip()
+                    if label == href:
+                        label = ""
+                    toloka_links.append([href, label])
 
             row = {
                 "id": r["id"],
@@ -251,9 +293,30 @@ def build_hikka_tiny(src_dir: Path = SRC, out_path: Optional[Path] = None) -> Di
             }
             rows.append({k: v for k, v in row.items() if v not in (None, [], "")})
 
-        if rows:
+        raw_posters = list(posters_by_anime.get(aid) or [])
+        if slug in posters_by_slug:
+            raw_posters.extend(posters_by_slug[slug])
+        raw_posters.sort(
+            key=lambda p: (
+                0 if p.get("is_main") else 1,
+                0 if not p.get("release_id") else 1,
+                -int(p.get("id") or 0),
+            )
+        )
+        posters_list: List[List[str]] = []
+        seen_paths = set()
+        for p in raw_posters:
+            fp = str(p.get("file_path") or "").strip()
+            if fp and fp not in seen_paths:
+                seen_paths.add(fp)
+                posters_list.append([fp, _format_poster_credit(p)])
+
+        if rows or posters_list:
             rows.sort(key=lambda x: (x.get("alt", 0), -x["id"]))
-            out_anime[slug] = {"id": aid, "r": rows}
+            entry: Dict[str, Any] = {"id": aid, "r": rows}
+            if posters_list:
+                entry["p"] = posters_list
+            out_anime[slug] = entry
 
     payload = {
         "v": 1,
