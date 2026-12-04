@@ -1,7 +1,7 @@
 /**
  * Anime Card Component
  */
-import { escapeHtml, resolvePosterUrl, BLANK_PIXEL, renderCardQuickActions } from './cardUtils.js';
+import { escapeHtml, resolvePosterUrl, BLANK_PIXEL, NO_POSTER_URL, renderCardQuickActions } from './cardUtils.js';
 
 export { resolvePosterUrl };
 
@@ -31,7 +31,7 @@ export function renderAnimeCard(anime, index) {
     <a href="#/anime/${anime.id}" class="ui-card" style="--card-delay: ${delaySec}s; --img-delay: ${imgDelaySec}s;">
       <div class="card-poster-wrapper">
         ${posterUrl 
-          ? `<img class="card-poster" src="${BLANK_PIXEL}" data-src="${escapeHtml(posterUrl)}" alt="${escapeHtml(anime.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">` 
+          ? `<img class="card-poster" src="${BLANK_PIXEL}" data-src="${escapeHtml(posterUrl)}" alt="${escapeHtml(anime.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">` 
           : `<div class="card-poster-placeholder"><i class="bi bi-card-image"></i></div>`
         }
         <div class="card-badges-top">

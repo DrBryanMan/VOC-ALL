@@ -7,6 +7,7 @@ import { Api } from '../api.js';
 import { openPosterActionsMenu } from './posterActionsMenu.js';
 
 import { escapeHtml } from '../helpers/html.js';
+import { NO_POSTER_URL, normalizeImagePath } from './cards/cardUtils.js';
 
 /**
  * Очищує та підготовлює назву тайтлу для використання як ім'я файлу постера.
@@ -66,7 +67,7 @@ export function openPosterPreviewModal(poster, { isAdmin = false, availableCateg
   modal.id = 'posterFullPreviewModal';
 
   const rawPath = poster.file_path || '';
-  const fileSrc = (rawPath.startsWith('/') || rawPath.startsWith('http://') || rawPath.startsWith('https://')) ? rawPath : `/images/${rawPath}`;
+  const fileSrc = normalizeImagePath(rawPath) || NO_POSTER_URL;
   const cleanAuthor = poster.author && poster.author !== poster.filename && !poster.author.match(/\.(webp|png|jpg|jpeg|avif)$/i) ? poster.author : null;
   const cleanTeam = poster.team && poster.team !== poster.filename && !poster.team.match(/\.(webp|png|jpg|jpeg|avif)$/i) ? poster.team : null;
   const categorySub = [poster.category, poster.subcategory].filter(Boolean).join(' / ');
@@ -149,7 +150,7 @@ export function openPosterPreviewModal(poster, { isAdmin = false, availableCateg
         </div>
       </div>
       <div class="poster-preview-body">
-        <img src="${escapeHtml(fileSrc)}" class="poster-preview-img" alt="${escapeHtml(poster.filename)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/images/no-poster.svg'">
+        <img src="${escapeHtml(fileSrc)}" class="poster-preview-img" alt="${escapeHtml(poster.filename)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(NO_POSTER_URL)}'">
       </div>
     </div>
   `;

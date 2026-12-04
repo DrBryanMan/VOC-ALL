@@ -37,7 +37,9 @@ import { escapeAttr } from '../helpers/formUtils.js';
 import { isExcludedLocalPoster, isStaticFallbackHost, withBase } from '../helpers/basePath.js';
 export { escapeHtml, escapeAttr };
 
-export function resolvePosterUrl(rawPath, fallback = withBase('images/no-poster.svg')) {
+export const NO_POSTER_URL = withBase('images/no-poster.svg');
+
+export function resolvePosterUrl(rawPath, fallback = NO_POSTER_URL) {
   const safeFallback = withBase(fallback);
   if (!rawPath) return safeFallback;
   const clean = String(rawPath).trim();
@@ -931,7 +933,7 @@ function renderFranchiseTimelineItem(t, idx, currentAnimeId, relMap = null) {
       <span class="timeline-step mono-num">${idx + 1}</span>
       <div class="franchise-title-card">
         <a href="#/anime/${t.id}" class="franchise-card-poster-link">
-          <img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(t.title)}" class="franchise-card-poster" loading="lazy" onerror="this.onerror=null;this.src='/images/no-poster.svg';">
+          <img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(t.title)}" class="franchise-card-poster" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';">
         </a>
         <div class="franchise-card-details">
           <div class="franchise-card-heading">

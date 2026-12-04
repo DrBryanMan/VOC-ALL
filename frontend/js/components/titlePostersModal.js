@@ -5,6 +5,7 @@
  */
 
 import { escapeHtml } from '../helpers/html.js';
+import { NO_POSTER_URL, normalizeImagePath } from './cards/cardUtils.js';
 import { getModalContainer, openPosterEditModal } from './posterModals.js';
 import { openPosterUploadModal } from './posterUploadModal.js';
 
@@ -21,14 +22,14 @@ export function openTitlePostersModal(titleData, { isAdmin = false, availableCat
   let activeIndex = 0;
   let viewingOriginal = !hasPosters;
 
-  const origSrc = titleData.hikka_poster || titleData.cover || '/images/no-poster.svg';
+  const origSrc = normalizeImagePath(titleData.hikka_poster) || normalizeImagePath(titleData.cover) || NO_POSTER_URL;
 
   function getActiveSrc() {
     if (viewingOriginal || !hasPosters) {
       return origSrc;
     }
     const p = posters[activeIndex];
-    return p.file_path.startsWith('/') ? p.file_path : `/images/${p.file_path}`;
+    return normalizeImagePath(p.file_path) || NO_POSTER_URL;
   }
 
   function renderContent() {
@@ -75,7 +76,7 @@ export function openTitlePostersModal(titleData, { isAdmin = false, availableCat
                    src="${escapeHtml(getActiveSrc())}" 
                    class="poster-preview-img title-modal-img" 
                    alt="${escapeHtml(titleData.title)}"
-                   onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';}">
+                   onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';}">
               
               <div class="title-modal-image-overlay">
                 ${hasPosters ? `
@@ -109,10 +110,10 @@ export function openTitlePostersModal(titleData, { isAdmin = false, availableCat
             ${hasPosters && posters.length > 1 ? `
               <div class="title-modal-thumbnails-strip">
                 ${posters.map((p, idx) => {
-                  const thumbSrc = p.file_path.startsWith('/') ? p.file_path : `/images/${p.file_path}`;
+                  const thumbSrc = normalizeImagePath(p.file_path) || NO_POSTER_URL;
                   return `
                     <div class="title-thumbnail-item ${idx === activeIndex && !viewingOriginal ? 'active' : ''}" data-index="${idx}" title="${escapeHtml(p.author || p.team || p.filename)}">
-                      <img src="${escapeHtml(thumbSrc)}" alt="" onerror="this.src='/images/no-poster.svg'">
+                      <img src="${escapeHtml(thumbSrc)}" alt="" onerror="this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}'">
                       ${p.is_main ? '<span class="title-thumb-star" title="Головний"><i class="bi bi-star-fill"></i></span>' : ''}
                     </div>
                   `;

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'voc-all-shell-v9';
+const SHELL_CACHE = 'voc-all-shell-v10';
 const FALLBACK_CACHE = 'voc-all-fallback-v2';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, FALLBACK_CACHE]);
 

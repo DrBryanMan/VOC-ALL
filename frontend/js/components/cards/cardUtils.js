@@ -156,14 +156,17 @@ export function renderCardTeamsLogos(teams) {
   if (total <= 2) {
     return `
       <div class="card-teams-logos">
-        ${teams.map(t => `
+        ${teams.map(t => {
+          const logoUrl = normalizeImagePath(t.logo);
+          return `
           <div class="card-team-logo-item" title="${escapeHtml(t.name)}">
-            ${t.logo 
-              ? `<img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}" loading="lazy">` 
+            ${logoUrl 
+              ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(t.name)}" loading="lazy">` 
               : `<span class="card-team-logo-placeholder"><i class="bi bi-people-fill"></i></span>`
             }
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
     `;
   }
@@ -173,14 +176,17 @@ export function renderCardTeamsLogos(teams) {
 
   return `
     <div class="card-teams-logos">
-      ${visibleTeams.map(t => `
+      ${visibleTeams.map(t => {
+        const logoUrl = normalizeImagePath(t.logo);
+        return `
         <div class="card-team-logo-item" title="${escapeHtml(t.name)}">
-          ${t.logo 
-            ? `<img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}" loading="lazy">` 
+          ${logoUrl 
+            ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(t.name)}" loading="lazy">` 
             : `<span class="card-team-logo-placeholder"><i class="bi bi-people-fill"></i></span>`
           }
         </div>
-      `).join('')}
+      `;
+      }).join('')}
 
       <div class="card-teams-more-wrap" tabindex="0">
         <div class="card-team-more-badge" title="Ще ${remainingCount} ${getTeamsWord(remainingCount)}">
@@ -192,18 +198,21 @@ export function renderCardTeamsLogos(teams) {
             <span>Команди (<span class="mono-num">${total}</span>)</span>
           </div>
           <div class="card-teams-popup-list">
-            ${teams.map(t => `
+            ${teams.map(t => {
+              const logoUrl = normalizeImagePath(t.logo);
+              return `
               <div class="card-teams-popup-item" onclick="event.preventDefault(); event.stopPropagation(); window.location.hash = '#/team/${t.id}';" title="Перейти до команди ${escapeHtml(t.name)}">
                 <div class="card-teams-popup-logo">
-                  ${t.logo 
-                    ? `<img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}" loading="lazy">` 
+                  ${logoUrl 
+                    ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(t.name)}" loading="lazy">` 
                     : `<i class="bi bi-people-fill"></i>`
                   }
                 </div>
                 <span class="card-teams-popup-name">${escapeHtml(t.name)}</span>
                 <i class="bi bi-chevron-right card-teams-popup-arrow"></i>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
       </div>
@@ -212,6 +221,7 @@ export function renderCardTeamsLogos(teams) {
 }
 
 export const BLANK_PIXEL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E";
+export const NO_POSTER_URL = withBase('images/no-poster.svg');
 
 let cardImageObserver = null;
 
@@ -227,7 +237,7 @@ function loadImage(img) {
   const handleError = () => {
     img.onerror = null;
     if (!img.src || !img.src.includes('no-poster.svg')) {
-      img.src = '/images/no-poster.svg';
+      img.src = NO_POSTER_URL;
     }
     img.classList.add('loaded');
   };

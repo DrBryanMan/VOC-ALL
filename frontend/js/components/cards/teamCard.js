@@ -2,13 +2,14 @@
  * Team Card Component
  * Supports miniature view (default thumbnail) and large view (CPRcatalog style).
  */
-import { escapeHtml, resolvePosterUrl, BLANK_PIXEL, getWorksWord, getTitlesWord } from './cardUtils.js';
+import { escapeHtml, resolvePosterUrl, normalizeImagePath, BLANK_PIXEL, NO_POSTER_URL, getWorksWord, getTitlesWord } from './cardUtils.js';
 
 export function renderTeamCard(team, index) {
   const statusColor = team.status === 'Активна' ? 'green' : (team.status === 'Малоактивна' ? 'yellow' : 'red');
   const types = team.type_team?.join(', ') || '';
   const count = team.releases_count || 0;
   const uniqueTitles = team.unique_titles_count || 0;
+  const teamLogo = normalizeImagePath(team.logo);
 
   const delaySec = typeof index === 'number' ? Math.min(index * 0.03, 0.3).toFixed(2) : '0';
   const imgDelaySec = typeof index === 'number' ? (Math.min(index * 0.03, 0.3) + 0.04).toFixed(2) : '0.04';
@@ -16,8 +17,8 @@ export function renderTeamCard(team, index) {
   return `
     <a href="#/team/${team.id}" class="ui-card team-card-center" style="--card-delay: ${delaySec}s; --img-delay: ${imgDelaySec}s;">
       <div class="team-logo-wrapper">
-        ${team.logo 
-          ? `<img class="team-logo" src="${BLANK_PIXEL}" data-src="${escapeHtml(team.logo)}" alt="${escapeHtml(team.name)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.classList.add('loaded');}">`
+        ${teamLogo 
+          ? `<img class="team-logo" src="${BLANK_PIXEL}" data-src="${escapeHtml(teamLogo)}" alt="${escapeHtml(team.name)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.classList.add('loaded');}">`
           : `<i class="bi bi-people team-placeholder-icon"></i>`
         }
       </div>
@@ -48,6 +49,7 @@ export function renderTeamCardLarge(team, index) {
   ];
 
   const releases = team.latest_releases || [];
+  const teamLogo = normalizeImagePath(team.logo);
 
   const delaySec = typeof index === 'number' ? Math.min(index * 0.04, 0.3).toFixed(2) : '0';
   const imgDelaySec = typeof index === 'number' ? (Math.min(index * 0.04, 0.3) + 0.04).toFixed(2) : '0.04';
@@ -57,8 +59,8 @@ export function renderTeamCardLarge(team, index) {
       <!-- Header -->
       <div class="team-large-header">
         <a href="#/team/${team.id}" class="team-large-logo-wrap" title="${escapeHtml(team.name)}">
-          ${team.logo 
-            ? `<img class="team-large-logo" src="${BLANK_PIXEL}" data-src="${escapeHtml(team.logo)}" alt="${escapeHtml(team.name)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.classList.add('loaded');}">`
+          ${teamLogo 
+            ? `<img class="team-large-logo" src="${BLANK_PIXEL}" data-src="${escapeHtml(teamLogo)}" alt="${escapeHtml(team.name)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.classList.add('loaded');}">`
             : `<i class="bi bi-people team-large-placeholder-icon"></i>`
           }
         </a>
@@ -89,7 +91,7 @@ export function renderTeamCardLarge(team, index) {
               <a href="#/release/${rel.id}" class="team-large-release-item" title="${escapeHtml(rel.title)}">
                 <div class="team-large-release-poster">
                   ${poster 
-                    ? `<img src="${BLANK_PIXEL}" data-src="${escapeHtml(poster)}" alt="${escapeHtml(rel.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">`
+                    ? `<img src="${BLANK_PIXEL}" data-src="${escapeHtml(poster)}" alt="${escapeHtml(rel.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">`
                     : `<div class="team-large-poster-placeholder"><i class="bi bi-collection-play"></i></div>`
                   }
                 </div>

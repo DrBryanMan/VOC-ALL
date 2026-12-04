@@ -1,7 +1,7 @@
 /**
  * Release Card Component
  */
-import { escapeHtml, resolvePosterUrl, resolveReleasePosterUrl, renderCardTeamsLogos, BLANK_PIXEL, renderCardQuickActions, renderCardQuickActionButtons } from './cardUtils.js';
+import { escapeHtml, resolvePosterUrl, resolveReleasePosterUrl, renderCardTeamsLogos, BLANK_PIXEL, NO_POSTER_URL, renderCardQuickActions, renderCardQuickActionButtons } from './cardUtils.js';
 import { VOICE_TYPES, isSubtitledRelease, getReleaseVoiceCount, normalizeDubTag } from '../../helpers/metaOptions.js';
 import { isAdminAuthenticated } from '../adminAuth.js';
 import { canShowQuickIncrement, computeReleaseProgress } from '../../helpers/releaseEpisodesHelper.js';
@@ -91,7 +91,7 @@ export function renderReleaseCard(release, index) {
     <a href="#/release/${release.id}" class="ui-card" style="--card-delay: ${delaySec}s; --img-delay: ${imgDelaySec}s;">
       <div class="card-poster-wrapper${progress ? ' has-progress' : ''}">
         ${titlePoster 
-          ? `<img class="card-poster" src="${BLANK_PIXEL}" data-src="${escapeHtml(titlePoster)}" alt="${escapeHtml(release.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">`
+          ? `<img class="card-poster" src="${BLANK_PIXEL}" data-src="${escapeHtml(titlePoster)}" alt="${escapeHtml(release.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">`
           : `<div class="card-poster-placeholder"><i class="bi bi-collection-play"></i></div>`
         }
         <div class="card-badges-top">
@@ -156,7 +156,7 @@ export function renderReleaseCardList(release, index) {
     <a href="#/release/${release.id}" class="ui-card list-mode" style="--card-delay: ${delaySec}s; --img-delay: ${imgDelaySec}s;">
       <div class="card-poster-wrapper">
         ${titlePoster 
-          ? `<img class="card-poster" src="${BLANK_PIXEL}" data-src="${escapeHtml(titlePoster)}" alt="${escapeHtml(release.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">`
+          ? `<img class="card-poster" src="${BLANK_PIXEL}" data-src="${escapeHtml(titlePoster)}" alt="${escapeHtml(release.title)}" loading="lazy" decoding="async" onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')" onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">`
           : `<div class="card-poster-placeholder"><i class="bi bi-collection-play"></i></div>`
         }
       </div>

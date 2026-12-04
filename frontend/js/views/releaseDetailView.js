@@ -21,6 +21,7 @@ import {
   RELATION_TYPE_LABELS,
   applyPosterAmbientShadow,
   resolvePosterUrl,
+  NO_POSTER_URL,
 } from './detailsUtils.js';
 import {
   getWebsiteLabelFromUrl,
@@ -547,14 +548,12 @@ export async function renderReleaseDetailView(params, query = {}, context = {}) 
               const itemStatus = isItemPseudo ? 'Закинуто' : (item.status || '');
               const itemEp = item.episodes || item.episodes_sub;
               const relLabel = RELATION_TYPE_LABELS[item.relation_type] || 'Пов\'язане';
-              const posterImg = item.poster
-                ? (item.poster.startsWith('http') || item.poster.startsWith('/') ? item.poster : `/images/${item.poster}`)
-                : '/images/default-poster.webp';
+              const posterImg = resolvePosterUrl(item.poster);
               const titleYear = item.related_title?.year;
               return `
                 <a href="#/release/${item.id}" class="release-related-hero-card" title="${escapeAttr(item.title)}">
                   <div class="release-related-card-poster">
-                    <img src="${escapeHtml(posterImg)}" alt="${escapeAttr(item.title)}" loading="lazy">
+                    <img src="${escapeHtml(posterImg)}" alt="${escapeAttr(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';">
                   </div>
                   <div class="release-related-card-content">
                     <div class="release-related-card-top">

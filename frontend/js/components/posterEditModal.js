@@ -6,6 +6,7 @@
 
 import { Api } from '../api.js';
 import { escapeHtml } from '../helpers/html.js';
+import { NO_POSTER_URL, normalizeImagePath } from './cards/cardUtils.js';
 import { openPosterActionsMenu } from './posterActionsMenu.js';
 import { getModalContainer, openPosterPreviewModal } from './posterModals.js';
 
@@ -16,7 +17,7 @@ export function openPosterEditModal(poster, { availableCategories = [], cachedFo
   const modal = document.createElement('dialog');
   modal.className = 'admin-edit-modal poster-edit-dialog';
 
-  const fileSrc = poster.file_path.startsWith('/') ? poster.file_path : `/images/${poster.file_path}`;
+  const fileSrc = normalizeImagePath(poster.file_path) || NO_POSTER_URL;
   let selectedAnime = poster.anime_id ? { id: poster.anime_id, title: poster.anime_title || `Тайтл #${poster.anime_id}` } : null;
 
   const categories = availableCategories.length > 0 ? availableCategories : ['Локалізовані', 'Авторські', 'Від команд', 'Невідомо', 'Мульти'];
@@ -33,7 +34,7 @@ export function openPosterEditModal(poster, { availableCategories = [], cachedFo
       <form id="posterEditForm" class="edit-modal-form">
         <div class="edit-modal-body">
           <div class="poster-modal-preview-box">
-            <img src="${escapeHtml(fileSrc)}" class="poster-modal-preview-img" alt="${escapeHtml(poster.filename)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/images/no-poster.svg'">
+            <img src="${escapeHtml(fileSrc)}" class="poster-modal-preview-img" alt="${escapeHtml(poster.filename)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(NO_POSTER_URL)}'">
             <div class="poster-modal-preview-meta">
               <div class="poster-modal-filename">${escapeHtml(poster.filename)}</div>
               <div class="poster-modal-file-meta">

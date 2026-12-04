@@ -15,7 +15,12 @@ import {
   openTitlePostersModal,
 } from '../components/posterModals.js';
 import { openPosterActionsMenu } from '../components/posterActionsMenu.js';
-import { initCardImagesReveal, BLANK_PIXEL } from '../components/cards/cardUtils.js';
+import {
+  initCardImagesReveal,
+  BLANK_PIXEL,
+  NO_POSTER_URL,
+  normalizeImagePath,
+} from '../components/cards/cardUtils.js';
 
 import { escapeHtml } from '../helpers/html.js';
 
@@ -883,10 +888,10 @@ function renderTitlesGridMode(items, container, isAdmin, { onTitleClick, onQuick
       ${items.map((t, idx) => {
         const hasPosters = t.posters_count > 0;
         const mainLocalized = hasPosters && t.posters && t.posters.length > 0 ? t.posters[0] : null;
-        const mainLocalizedSrc = mainLocalized ? (mainLocalized.file_path.startsWith('/') ? mainLocalized.file_path : `/images/${mainLocalized.file_path}`) : null;
+        const mainLocalizedSrc = mainLocalized ? normalizeImagePath(mainLocalized.file_path) : '';
 
         // In Titles mode (like UAPosters), primary displayed cover is original Japanese/Hikka poster
-        const displaySrc = t.hikka_poster || t.cover || mainLocalizedSrc || '/images/no-poster.svg';
+        const displaySrc = normalizeImagePath(t.hikka_poster) || normalizeImagePath(t.cover) || mainLocalizedSrc || NO_POSTER_URL;
         const delaySec = Math.min(idx * 0.02, 0.25).toFixed(2);
         const imgDelaySec = (Math.min(idx * 0.02, 0.25) + 0.04).toFixed(2);
 
@@ -922,7 +927,7 @@ function renderTitlesGridMode(items, container, isAdmin, { onTitleClick, onQuick
                    decoding="async"
                    alt="${escapeHtml(t.title)}"
                    onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')"
-                   onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">
+                   onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">
 
               <div class="poster-card-top-left">
                 ${formatYear ? `<span class="poster-overlay-badge category">${escapeHtml(formatYear)}</span>` : ''}
@@ -989,7 +994,7 @@ function renderGridMode(items, container, isAdmin) {
   container.innerHTML = `
     <div class="posters-grid">
       ${items.map((p, idx) => {
-        const fileSrc = p.file_path.startsWith('/') ? p.file_path : `/images/${p.file_path}`;
+        const fileSrc = normalizeImagePath(p.file_path) || NO_POSTER_URL;
         const cleanAuthor = p.author && p.author !== p.filename && !p.author.match(/\.(webp|png|jpg|jpeg|avif)$/i) ? p.author : null;
         const cleanTeam = p.team && p.team !== p.filename && !p.team.match(/\.(webp|png|jpg|jpeg|avif)$/i) ? p.team : null;
         const delaySec = Math.min(idx * 0.02, 0.25).toFixed(2);
@@ -1039,7 +1044,7 @@ function renderGridMode(items, container, isAdmin) {
                    decoding="async"
                    alt="${escapeHtml(p.filename)}"
                    onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')"
-                   onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">
+                   onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">
 
               <div class="poster-card-top-left">
                 <span class="poster-overlay-badge category" title="${escapeHtml([p.category, p.subcategory].filter(Boolean).join(' / '))}">
@@ -1111,7 +1116,7 @@ function renderTableMode(items, container, isAdmin) {
         </thead>
         <tbody>
           ${items.map(p => {
-            const fileSrc = p.file_path.startsWith('/') ? p.file_path : `/images/${p.file_path}`;
+            const fileSrc = normalizeImagePath(p.file_path) || NO_POSTER_URL;
             const cleanAuthor = p.author && p.author !== p.filename && !p.author.match(/\.(webp|png|jpg|jpeg|avif)$/i) ? p.author : null;
             const cleanTeam = p.team && p.team !== p.filename && !p.team.match(/\.(webp|png|jpg|jpeg|avif)$/i) ? p.team : null;
 
@@ -1127,7 +1132,7 @@ function renderTableMode(items, container, isAdmin) {
                        alt="${escapeHtml(p.filename)}"
                        title="Клікніть для перегляду"
                        onload="if(this.src&&!this.src.startsWith('data:'))this.classList.add('loaded')"
-                       onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='/images/no-poster.svg';this.classList.add('loaded');}">
+                       onerror="if(!this.src.startsWith('data:')){this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';this.classList.add('loaded');}">
                 </td>
                 ${isAdmin ? `
                   <td>

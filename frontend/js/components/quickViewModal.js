@@ -27,7 +27,7 @@ import {
   getSubInfoBadge,
   renderWatchSourceIcons,
 } from '../views/detailsUtils.js';
-import { resolvePosterUrl, resolveReleasePosterUrl, BLANK_PIXEL } from './cards/cardUtils.js';
+import { resolvePosterUrl, resolveReleasePosterUrl, BLANK_PIXEL, NO_POSTER_URL } from './cards/cardUtils.js';
 
 let quickViewModalInstance = null;
 
@@ -275,7 +275,7 @@ function renderAnimeQuickView(modal, anime, options = {}) {
       <div class="quick-view-poster-col">
         <div class="quick-view-poster-wrap">
           ${posterUrl 
-            ? `<img src="${escapeHtml(posterUrl)}" class="quick-view-poster-img" alt="${escapeHtml(anime.title)}" onerror="this.onerror=null; this.src='/images/no-poster.svg';">`
+            ? `<img src="${escapeHtml(posterUrl)}" class="quick-view-poster-img" alt="${escapeHtml(anime.title)}" onerror="this.onerror=null; this.src='${escapeHtml(NO_POSTER_URL)}';">`
             : `<div class="quick-view-poster-placeholder"><i class="bi bi-film"></i></div>`
           }
         </div>
@@ -477,7 +477,7 @@ function renderReleaseQuickView(modal, release, options = {}) {
       <div class="quick-view-poster-col">
         <div class="quick-view-poster-wrap">
           ${posterUrl 
-            ? `<img src="${escapeHtml(posterUrl)}" class="quick-view-poster-img" alt="${escapeHtml(release.title)}" onerror="this.onerror=null; this.src='/images/no-poster.svg';">`
+            ? `<img src="${escapeHtml(posterUrl)}" class="quick-view-poster-img" alt="${escapeHtml(release.title)}" onerror="this.onerror=null; this.src='${escapeHtml(NO_POSTER_URL)}';">`
             : `<div class="quick-view-poster-placeholder"><i class="bi bi-collection-play"></i></div>`
           }
         </div>

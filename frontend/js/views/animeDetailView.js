@@ -29,6 +29,7 @@ import {
   RELATION_TYPE_LABELS,
   openFranchiseModal,
   resolvePosterUrl,
+  NO_POSTER_URL,
   applyPosterAmbientShadow
 } from './detailsUtils.js';
 
@@ -244,7 +245,7 @@ export async function renderAnimeDetailView(params, query = {}, context = {}) {
       return `
         <a href="#/anime/${rel.id}" class="relation-card ${rel.is_current ? 'is-current' : ''}${hideClassStr}" title="${escapeHtml(rel.title)}"${rel.is_current ? ' aria-current="page"' : ''}>
           <div class="relation-card-poster-wrap">
-            <img src="${escapeHtml(relPoster)}" alt="${escapeHtml(rel.title)}" class="relation-card-poster" loading="lazy" onerror="this.onerror=null;this.src='/images/no-poster.svg';">
+            <img src="${escapeHtml(relPoster)}" alt="${escapeHtml(rel.title)}" class="relation-card-poster" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(NO_POSTER_URL)}';">
             <span class="relation-type-chip relation-type-${escapeHtml(rel.relation_type)}">${escapeHtml(relTypeLabel)}</span>
           </div>
           <div class="relation-card-info">
