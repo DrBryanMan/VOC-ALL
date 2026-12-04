@@ -27,7 +27,10 @@ import {
   getSubInfoBadge,
   renderWatchSourceIcons,
 } from '../views/detailsUtils.js';
-import { resolvePosterUrl, resolveReleasePosterUrl, BLANK_PIXEL, NO_POSTER_URL } from './cards/cardUtils.js';
+import { resolvePosterUrl, resolveReleasePosterUrl, BLANK_PIXEL } from './cards/cardUtils.js';
+import { withBase } from '../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 
 let quickViewModalInstance = null;
 

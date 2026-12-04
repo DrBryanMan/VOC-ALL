@@ -1,35 +1,13 @@
 {
   "status": "completed",
-  "trigger": "scheduled",
-  "site": "all",
+  "trigger": "manual",
+  "site": "anitube",
   "mode": "smart_incremental",
-  "started_at": "2026-12-03 20:00:09",
-  "finished_at": "2026-12-03 20:00:29",
-  "total_scraped": 524,
-  "new_items": 3,
-  "updated_items": 521,
-  "new_items_list": [
-    {
-      "id": 53602,
-      "title": "Карамельний Мед",
-      "site": "anitube",
-      "url": "https://anitube.in.ua/6232-karamelniy-med.html",
-      "poster_url": "https://anitube.in.ua/uploads/mini/full-news-poster/1/a5b4e9240c678d591a21b257edbb86.jpg"
-    },
-    {
-      "id": 53633,
-      "title": "Срібний Лис",
-      "site": "uakino",
-      "url": "https://uakino.best/animeukr/anime-series/37576-sribnyi-lys-1-sezon.html",
-      "poster_url": "https://uakino.best/uploads/mini/mainpics/94/1b160d8c25d3a62238caf4df453cbf.webp"
-    },
-    {
-      "id": 53646,
-      "title": "Щаслива зірка",
-      "site": "uakino",
-      "url": "https://uakino.best/animeukr/anime-series/37568-shchaslyva-zirka-laki-star-1-sezon.html",
-      "poster_url": "https://uakino.best/uploads/mini/mainpics/a4/ab452ea2224a605d032b775a46236d.webp"
-    }
-  ],
-  "message": "Парсинг завершено! Опрацьовано: 524, нових до опрацювання: 3, оновлено: 521"
+  "started_at": "2026-12-04 22:27:43",
+  "finished_at": "2026-12-04 22:27:48",
+  "total_scraped": 22,
+  "new_items": 0,
+  "updated_items": 22,
+  "new_items_list": [],
+  "message": "Парсинг завершено! Перевірено 22 посилань. Усі релізи вже є в базі або списку на опрацювання (нових: 0)."
 }

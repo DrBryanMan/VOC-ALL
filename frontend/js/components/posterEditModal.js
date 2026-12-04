@@ -6,7 +6,10 @@
 
 import { Api } from '../api.js';
 import { escapeHtml } from '../helpers/html.js';
-import { NO_POSTER_URL, normalizeImagePath } from './cards/cardUtils.js';
+import { normalizeImagePath } from './cards/cardUtils.js';
+import { withBase } from '../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 import { openPosterActionsMenu } from './posterActionsMenu.js';
 import { getModalContainer, openPosterPreviewModal } from './posterModals.js';
 

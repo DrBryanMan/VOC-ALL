@@ -109,7 +109,7 @@ class TeamRepository:
                         COALESCE(
                             r.poster,
                             (
-                                SELECT COALESCE(a.poster, a.hikka_poster, a.cover)
+                                SELECT COALESCE(a.hikka_poster, a.cover, a.poster)
                                 FROM anime_title_releases atr
                                 JOIN anime_titles a ON a.id = atr.title_id
                                 WHERE atr.release_id = r.id

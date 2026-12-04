@@ -1948,11 +1948,13 @@ export const FallbackClient = {
 
     if (normCategory === 'all' || normCategory === 'releases') {
       try {
-        const [rData, tData] = await Promise.all([
+        const [rData, tData, aData] = await Promise.all([
           fetchSection('releases'),
           fetchSection('teams').catch(() => ({ items: [] })),
+          fetchSection('anime').catch(() => ({ items: [] })),
         ]);
         const teamsById = getTeamsIndex(tData).byId;
+        const animeById = getAnimeIndex(aData).byId;
         out.releases = (rData.items || [])
           .filter((r) => {
             if (matchStr(r.title)) return true;
@@ -1961,13 +1963,15 @@ export const FallbackClient = {
           .slice(0, limit)
           .map((r) => {
             const teams = hydrateReleaseTeamsList(r.teams, teamsById);
+            const firstAnimeId = Array.isArray(r.anime_ids) && r.anime_ids.length > 0 ? r.anime_ids[0] : null;
+            const anime = firstAnimeId != null ? animeById.get(String(firstAnimeId)) : null;
             return {
               id: r.id,
               type: 'release',
               title: r.title || '',
               romaji: null,
               subtitle: teams.map((t) => t.name).filter(Boolean).join(', ') || null,
-              image: r.poster || null,
+              image: r.poster || anime?.hikka_poster || anime?.cover || anime?.poster || null,
               badge: r.status || null,
               score: null,
             };

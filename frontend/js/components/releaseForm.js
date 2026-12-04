@@ -71,7 +71,7 @@ export function initReleaseForm(container, data = {}, options = {}) {
       year: t.year || '',
       format: t.format || '',
       episodes: t.episodes ? String(t.episodes).trim() : '',
-      poster: t.poster || t.hikka_poster || t.cover || '',
+      poster: t.hikka_poster || t.cover || t.poster || '',
     }));
   } else if (data.anime_title) {
     selectedTitles = [{
@@ -80,7 +80,7 @@ export function initReleaseForm(container, data = {}, options = {}) {
       year: data.anime_title.year || '',
       format: data.anime_title.format || '',
       episodes: data.anime_title.episodes ? String(data.anime_title.episodes).trim() : '',
-      poster: data.anime_title.poster || data.anime_title.hikka_poster || data.anime_title.cover || '',
+      poster: data.anime_title.hikka_poster || data.anime_title.cover || data.anime_title.poster || '',
     }];
   } else if (data.title_id) {
     selectedTitles = [{
@@ -851,7 +851,7 @@ export function initReleaseForm(container, data = {}, options = {}) {
   initReleaseDateInputs();
 
   // --- Release Poster Logic ---
-  let cachedTitlePoster = data.anime_title?.poster || data.anime_title?.hikka_poster || data.anime_title?.cover || '';
+  let cachedTitlePoster = data.anime_title?.hikka_poster || data.anime_title?.cover || data.anime_title?.poster || '';
 
   async function ensureTitlePoster() {
     const primary = getPrimaryTitle();
@@ -860,8 +860,8 @@ export function initReleaseForm(container, data = {}, options = {}) {
       return;
     }
     // Use inline poster fields if available on the primary title object
-    if (primary.poster || primary.hikka_poster) {
-      cachedTitlePoster = primary.poster || primary.hikka_poster;
+    if (primary.hikka_poster || primary.cover || primary.poster) {
+      cachedTitlePoster = primary.hikka_poster || primary.cover || primary.poster;
       return;
     }
     // cachedTitlePoster may already be populated from data.anime_title (edit mode)
@@ -869,7 +869,7 @@ export function initReleaseForm(container, data = {}, options = {}) {
     if (cachedTitlePoster) return;
     try {
       const detail = await Api.getAnimeDetail(primary.id);
-      cachedTitlePoster = detail.poster || detail.hikka_poster || detail.cover || '';
+      cachedTitlePoster = detail.hikka_poster || detail.cover || detail.poster || '';
     } catch {
       // ignore
     }

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'voc-all-shell-v10';
+const SHELL_CACHE = 'voc-all-shell-v11';
 const FALLBACK_CACHE = 'voc-all-fallback-v2';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, FALLBACK_CACHE]);
 
@@ -131,7 +131,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static shell assets & styles/scripts: stale-while-revalidate
+  // Static shell assets & styles/scripts: network-first so ES module graphs stay
+  // version-consistent after deploys, with cache fallback when offline
   if (
     request.mode === 'navigate'
     || relPath === '/'
@@ -143,23 +144,21 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       caches.open(SHELL_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const networkFetch = fetch(request)
-          .then((res) => {
-            if (res.ok) {
-              cache.put(request, res.clone()).catch(() => undefined);
-            }
-            return res;
-          })
-          .catch(async () => {
-            if (cached) return cached;
-            if (request.mode === 'navigate') {
-              const shellIndex = await cache.match(base) || await cache.match(`${base}index.html`);
-              if (shellIndex) return shellIndex;
-            }
-            return Response.error();
-          });
-        return cached || networkFetch;
+        try {
+          const res = await fetch(request);
+          if (res.ok) {
+            cache.put(request, res.clone()).catch(() => undefined);
+          }
+          return res;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            const shellIndex = await cache.match(base) || await cache.match(`${base}index.html`);
+            if (shellIndex) return shellIndex;
+          }
+          return Response.error();
+        }
       })
     );
   }

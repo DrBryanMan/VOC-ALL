@@ -6,6 +6,7 @@
 import { Api } from '../../api.js';
 import { escapeHtml } from '../detailsUtils.js';
 import { escapeAttr } from '../../components/animeForm.js';
+import { showToast } from '../../helpers/toast.js';
 
 export function renderAggregatorTab(container, { showAlert, switchTab, updateAggregatorBadge }) {
   let currentSite = 'all';
@@ -149,24 +150,6 @@ export function renderAggregatorTab(container, { showAlert, switchTab, updateAgg
   const paginationContainer = document.getElementById('aggPaginationContainer');
   const progressContainer = document.getElementById('aggProgressContainer');
   const modalsHost = document.getElementById('aggModalsHost');
-
-  // Toast Notification helper
-  function showToast(message, icon = 'bi-clipboard-check') {
-    const existing = document.querySelector('.agg-toast');
-    if (existing) existing.remove();
-
-    const toast = document.createElement('div');
-    toast.className = 'agg-toast';
-    toast.innerHTML = `<i class="bi ${icon}" style="color:var(--accent-primary); font-size:16px;"></i><span>${escapeHtml(message)}</span>`;
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-      toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(12px)';
-      setTimeout(() => toast.remove(), 250);
-    }, 2200);
-  }
 
   // Load Data
   async function loadItems() {
@@ -508,9 +491,9 @@ export function renderAggregatorTab(container, { showAlert, switchTab, updateAgg
         const url = btn.dataset.url;
         if (url) {
           navigator.clipboard.writeText(url).then(() => {
-            showToast('Посилання скопійовано');
+            showToast('Посилання скопійовано', 'success', null, 2500);
           }).catch(() => {
-            showToast('Посилання скопійовано');
+            showToast('Посилання скопійовано', 'success', null, 2500);
           });
         }
       });
@@ -542,7 +525,7 @@ export function renderAggregatorTab(container, { showAlert, switchTab, updateAgg
         const nextStatus = isIgnored ? 'pending' : 'ignored';
         try {
           await Api.adminUpdateAggregatorItemStatus(id, nextStatus);
-          showToast(isIgnored ? 'Запис відновлено' : 'Запис приховано', isIgnored ? 'bi-eye' : 'bi-eye-slash');
+          showToast(isIgnored ? 'Запис відновлено' : 'Запис приховано', 'info', null, 3000);
           loadItems();
         } catch (err) {
           if (typeof showAlert === 'function') showAlert(`Помилка: ${err.message}`, 'error');
@@ -1020,10 +1003,10 @@ export function renderAggregatorTab(container, { showAlert, switchTab, updateAgg
         runNowBtn.innerHTML = '<i class="bi bi-arrow-repeat spin"></i> Запуск...';
         try {
           await Api.adminStartAggregatorScrape({ site: 'all', mode: 'smart_incremental', pages: 5, trigger: 'scheduled' });
-          showToast('Парсинг за розкладом запущено!', 'bi-play-fill');
+          showToast('Парсинг за розкладом запущено!', 'info', null, 3500);
           startProgressPolling();
         } catch (err) {
-          showToast(`Помилка: ${err.message}`, 'bi-exclamation-triangle');
+          showToast(`Помилка: ${err.message}`, 'error');
           runNowBtn.disabled = false;
           runNowBtn.innerHTML = '<i class="bi bi-play-fill"></i> Запустити зараз';
         }
@@ -1039,7 +1022,7 @@ export function renderAggregatorTab(container, { showAlert, switchTab, updateAgg
         });
         currentPage = 1;
         loadItems();
-        showToast('Фільтр: Відсутні в базі', 'bi-funnel');
+        showToast('Фільтр: Відсутні в базі', 'info', null, 2500);
       });
     }
   }
@@ -1216,14 +1199,12 @@ export function renderAggregatorTab(container, { showAlert, switchTab, updateAgg
               currentPage = 1;
               loadItems();
               closeReport();
-              if (typeof showToast === 'function') showToast('Фільтр: Відсутні в базі', 'bi-funnel');
+              showToast('Фільтр: Відсутні в базі', 'info', null, 2500);
             });
           }
 
           // Show Toast notification
-          if (typeof showToast === 'function') {
-            showToast(st.message || 'Парсинг завершено', st.new_items > 0 ? 'bi-cloud-arrow-down-fill' : 'bi-check2-circle');
-          }
+          showToast(st.message || 'Парсинг завершено', 'success');
 
           // Auto-dismiss after 25s if user does not interact
           reportDismissTimer = setTimeout(() => {

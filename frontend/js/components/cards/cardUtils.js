@@ -42,17 +42,24 @@ export function resolveReleasePosterUrl(release) {
   const own = normalizeImagePath(release.poster);
   if (own) return own;
 
-  const flatAnime =
-    normalizeImagePath(release.anime_poster) ||
-    normalizeImagePath(release.anime_hikka_poster) ||
-    normalizeImagePath(release.anime_cover);
-  if (flatAnime) return flatAnime;
+  if (Array.isArray(release.posters) && release.posters.length > 0) {
+    const ownAttached = normalizeImagePath(release.posters[0]?.file_path);
+    if (ownAttached) return ownAttached;
+  }
 
   const nestedAnime =
     (release.anime_title && typeof release.anime_title === 'object' ? release.anime_title : null) ||
     (release.anime && typeof release.anime === 'object' ? release.anime : null) ||
     (Array.isArray(release.anime_titles) && release.anime_titles.length > 0 ? release.anime_titles[0] : null);
-  return resolvePosterUrl(nestedAnime);
+
+  return (
+    normalizeImagePath(release.anime_hikka_poster) ||
+    normalizeImagePath(nestedAnime?.hikka_poster) ||
+    normalizeImagePath(release.anime_cover) ||
+    normalizeImagePath(nestedAnime?.cover) ||
+    normalizeImagePath(release.anime_poster) ||
+    normalizeImagePath(nestedAnime?.poster)
+  );
 }
 
 export function getWorksWord(count) {

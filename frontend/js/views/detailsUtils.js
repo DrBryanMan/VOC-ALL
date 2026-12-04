@@ -7,6 +7,11 @@ import { isOfflineMode } from '../helpers/fallbackClient.js';
 import { detectTorrentTracker, filterLegacyDubInfo, formatVoiceCount } from '../helpers/metaOptions.js';
 import { isAdminAuthenticated } from '../components/adminAuth.js';
 import { createManagedModal, setupModalDismiss } from '../helpers/modalUtils.js';
+import { escapeHtml } from '../helpers/html.js';
+import { escapeAttr } from '../helpers/formUtils.js';
+import { isExcludedLocalPoster, isStaticFallbackHost, withBase } from '../helpers/basePath.js';
+
+export { escapeHtml, escapeAttr };
 
 export const RELATION_TYPE_LABELS = {
   sequel: 'Сиквел',
@@ -31,11 +36,6 @@ export const RELATION_BADGE_CLASSES = {
   full_story: 'green',
   related: 'gray',
 };
-
-import { escapeHtml } from '../helpers/html.js';
-import { escapeAttr } from '../helpers/formUtils.js';
-import { isExcludedLocalPoster, isStaticFallbackHost, withBase } from '../helpers/basePath.js';
-export { escapeHtml, escapeAttr };
 
 export const NO_POSTER_URL = withBase('images/no-poster.svg');
 

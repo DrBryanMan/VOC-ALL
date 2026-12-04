@@ -115,7 +115,7 @@ def get_issues_summary(
             SELECT COUNT(*) AS unlinked_same_title_pairs
             FROM (
                 SELECT DISTINCT
-                    at_rel.title_id,
+                    at_rel.id AS title_id,
                     LEAST(r1.id, r2.id) AS release_a_id,
                     GREATEST(r1.id, r2.id) AS release_b_id
                 FROM anime_title_releases atr1

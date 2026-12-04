@@ -221,7 +221,12 @@ if frontend_dir.exists():
                 return {
                     "title": f"{item.get('title') or 'Реліз'} — VOC-ALL",
                     "description": desc,
-                    "image": abs_img(item.get("poster") or (item.get("anime_title") or {}).get("poster") or (item.get("anime_title") or {}).get("hikka_poster")),
+                    "image": abs_img(
+                        item.get("poster")
+                        or (item.get("anime_title") or {}).get("hikka_poster")
+                        or (item.get("anime_title") or {}).get("cover")
+                        or (item.get("anime_title") or {}).get("poster")
+                    ),
                     "url": f"{base_url}/release/{entity_id}",
                 }
             if entity_type == "team":

@@ -2,7 +2,10 @@
  * Team Card Component
  * Supports miniature view (default thumbnail) and large view (CPRcatalog style).
  */
-import { escapeHtml, resolvePosterUrl, normalizeImagePath, BLANK_PIXEL, NO_POSTER_URL, getWorksWord, getTitlesWord } from './cardUtils.js';
+import { escapeHtml, resolvePosterUrl, normalizeImagePath, BLANK_PIXEL, getWorksWord, getTitlesWord } from './cardUtils.js';
+import { withBase } from '../../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 
 export function renderTeamCard(team, index) {
   const statusColor = team.status === 'Активна' ? 'green' : (team.status === 'Малоактивна' ? 'yellow' : 'red');

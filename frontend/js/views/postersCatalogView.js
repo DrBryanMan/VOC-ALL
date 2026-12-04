@@ -18,9 +18,11 @@ import { openPosterActionsMenu } from '../components/posterActionsMenu.js';
 import {
   initCardImagesReveal,
   BLANK_PIXEL,
-  NO_POSTER_URL,
   normalizeImagePath,
 } from '../components/cards/cardUtils.js';
+import { withBase } from '../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 
 import { escapeHtml } from '../helpers/html.js';
 

@@ -10,6 +10,7 @@
 @import "./components/nav.css";
 @import "./components/footer.css";
 @import "./components/controls.css";
+@import "./components/toast.css";
 @import "./components/cards.css";
 @import "./components/modal.css";
 @import "./components/quick_view.css";

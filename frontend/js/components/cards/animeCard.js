@@ -1,7 +1,10 @@
 /**
  * Anime Card Component
  */
-import { escapeHtml, resolvePosterUrl, BLANK_PIXEL, NO_POSTER_URL, renderCardQuickActions } from './cardUtils.js';
+import { escapeHtml, resolvePosterUrl, BLANK_PIXEL, renderCardQuickActions } from './cardUtils.js';
+import { withBase } from '../../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 
 export { resolvePosterUrl };
 

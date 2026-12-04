@@ -29,9 +29,10 @@ import {
   RELATION_TYPE_LABELS,
   openFranchiseModal,
   resolvePosterUrl,
-  NO_POSTER_URL,
   applyPosterAmbientShadow
 } from './detailsUtils.js';
+
+const NO_POSTER_URL = resolvePosterUrl('');
 
 function renderReleaseEpisodesChips(rel) {
   const isSubtitled = isSubtitledRelease(rel);

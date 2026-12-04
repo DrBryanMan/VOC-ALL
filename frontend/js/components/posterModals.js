@@ -7,7 +7,10 @@ import { Api } from '../api.js';
 import { openPosterActionsMenu } from './posterActionsMenu.js';
 
 import { escapeHtml } from '../helpers/html.js';
-import { NO_POSTER_URL, normalizeImagePath } from './cards/cardUtils.js';
+import { normalizeImagePath } from './cards/cardUtils.js';
+import { withBase } from '../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 
 /**
  * Очищує та підготовлює назву тайтлу для використання як ім'я файлу постера.

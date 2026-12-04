@@ -850,8 +850,17 @@ def build_search_index_fallback() -> dict:
         anime_rows = cur.fetchall()
 
         cur.execute("""
-            SELECT r.id, r.title, r.status, r.poster
+            SELECT r.id, r.title, r.status,
+                   COALESCE(r.poster, a.hikka_poster, a.cover, a.poster) AS poster
             FROM anime_releases r
+            LEFT JOIN LATERAL (
+                SELECT a.hikka_poster, a.cover, a.poster
+                FROM anime_title_releases atr
+                JOIN anime_titles a ON a.id = atr.title_id
+                WHERE atr.release_id = r.id
+                ORDER BY a.year ASC NULLS LAST, a.id ASC
+                LIMIT 1
+            ) a ON TRUE
             ORDER BY r.id DESC;
         """)
         release_rows = cur.fetchall()

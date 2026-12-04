@@ -21,8 +21,9 @@ import {
   RELATION_TYPE_LABELS,
   applyPosterAmbientShadow,
   resolvePosterUrl,
-  NO_POSTER_URL,
 } from './detailsUtils.js';
+
+const NO_POSTER_URL = resolvePosterUrl('');
 import {
   getWebsiteLabelFromUrl,
   detectTorrentTracker,
@@ -49,9 +50,9 @@ export async function renderReleaseDetailView(params, query = {}, context = {}) 
 
     const posterUrl = resolvePosterUrl(rel.poster, '')
       || resolvePosterUrl(posterList.length > 0 ? posterList[0].file_path : '', '')
-      || resolvePosterUrl(anime?.poster, '')
       || resolvePosterUrl(anime?.hikka_poster, '')
-      || resolvePosterUrl(anime?.cover, '');
+      || resolvePosterUrl(anime?.cover, '')
+      || resolvePosterUrl(anime?.poster, '');
 
     // Badges Data Preparation
     const isPseudo = !!rel.is_pseudo_dropped;

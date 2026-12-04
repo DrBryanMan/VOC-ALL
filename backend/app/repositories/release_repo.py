@@ -26,17 +26,17 @@ _ANIME_TITLE_LATERAL_SQL = """
     ) a ON TRUE
 """
 
-_POSTER_FALLBACK_LATERAL_SQL = """
+_RELEASE_POSTER_LATERAL_SQL = """
     LEFT JOIN LATERAL (
         SELECT CASE
             WHEN ap.file_path ~ '^(https?://|/)' THEN ap.file_path
             ELSE '/images/' || ap.file_path
-        END AS fallback_poster
+        END AS release_poster
         FROM anime_posters ap
-        WHERE ap.release_id = r.id OR ap.anime_id = a.id
-        ORDER BY (ap.release_id = r.id) DESC, ap.is_release_main DESC, ap.is_main DESC, ap.id DESC
+        WHERE ap.release_id = r.id
+        ORDER BY ap.is_release_main DESC, ap.id ASC
         LIMIT 1
-    ) ap_fb ON TRUE
+    ) ap_rel ON TRUE
 """
 
 
@@ -997,13 +997,12 @@ class ReleaseRepository:
                             t.year,
                             t.format,
                             COALESCE(
-                                (SELECT CASE WHEN STARTS_WITH(ap.file_path, 'http') OR STARTS_WITH(ap.file_path, '/') THEN ap.file_path ELSE '/images/' || ap.file_path END 
-                                 FROM anime_posters ap WHERE ap.anime_id = t.id ORDER BY ap.is_main DESC, ap.id ASC LIMIT 1),
+                                t.hikka_poster,
+                                t.cover,
                                 CASE 
                                     WHEN t.poster IS NOT NULL AND (STARTS_WITH(t.poster, 'http') OR STARTS_WITH(t.poster, '/')) THEN t.poster
                                     WHEN t.poster IS NOT NULL THEN '/images/' || t.poster
-                                    WHEN t.hikka_poster IS NOT NULL THEN t.hikka_poster
-                                    ELSE t.cover
+                                    ELSE NULL
                                 END
                             ) AS poster
                         FROM anime_title_relations atr
@@ -1272,9 +1271,9 @@ class ReleaseRepository:
             # 3. Historical releases on this exact day (prior years only)
             exact_sql = f"""
                 SELECT 
-                    r.id, r.title, r.status, r.poster, r.episodes, r.start_date, r.end_date,
+                    r.id, r.title, r.status, COALESCE(NULLIF(r.poster, ''), ap_rel.release_poster) AS poster, r.episodes, r.start_date, r.end_date,
                     a.id AS anime_id, a.title AS anime_title, a.cover AS anime_cover, 
-                    COALESCE(NULLIF(a.poster, ''), ap_fb.fallback_poster) AS anime_poster,
+                    a.poster AS anime_poster,
                     a.hikka_poster AS anime_hikka_poster, 
                     a.year AS anime_year,
                     CASE 
@@ -1289,7 +1288,7 @@ class ReleaseRepository:
                     END AS event_date
                 FROM anime_releases r
                 {_ANIME_TITLE_LATERAL_SQL}
-                {_POSTER_FALLBACK_LATERAL_SQL}
+                {_RELEASE_POSTER_LATERAL_SQL}
                 WHERE (
                     EXTRACT(MONTH FROM r.start_date) = %s
                     AND EXTRACT(DAY FROM r.start_date) = %s
@@ -1322,9 +1321,9 @@ class ReleaseRepository:
                 releases_is_fallback = True
                 month_sql = f"""
                     SELECT 
-                        r.id, r.title, r.status, r.poster, r.episodes, r.start_date, r.end_date,
+                        r.id, r.title, r.status, COALESCE(NULLIF(r.poster, ''), ap_rel.release_poster) AS poster, r.episodes, r.start_date, r.end_date,
                         a.id AS anime_id, a.title AS anime_title, a.cover AS anime_cover, 
-                        COALESCE(NULLIF(a.poster, ''), ap_fb.fallback_poster) AS anime_poster,
+                        a.poster AS anime_poster,
                         a.hikka_poster AS anime_hikka_poster, 
                         a.year AS anime_year,
                         CASE 
@@ -1337,7 +1336,7 @@ class ReleaseRepository:
                         END AS event_date
                     FROM anime_releases r
                     {_ANIME_TITLE_LATERAL_SQL}
-                    {_POSTER_FALLBACK_LATERAL_SQL}
+                    {_RELEASE_POSTER_LATERAL_SQL}
                     WHERE (EXTRACT(MONTH FROM r.start_date) = %s AND EXTRACT(YEAR FROM r.start_date) < %s)
                        OR (EXTRACT(MONTH FROM r.end_date) = %s AND EXTRACT(YEAR FROM r.end_date) < %s)
                     ORDER BY ABS(EXTRACT(DAY FROM COALESCE(r.start_date, r.end_date)) - %s) ASC, r.id DESC
@@ -1416,9 +1415,9 @@ class ReleaseRepository:
             cur.execute(
                 f"""
                 SELECT 
-                    r.id, r.title, r.status, r.poster, r.episodes, r.start_date, r.end_date,
+                    r.id, r.title, r.status, COALESCE(NULLIF(r.poster, ''), ap_rel.release_poster) AS poster, r.episodes, r.start_date, r.end_date,
                     a.id AS anime_id, a.title AS anime_title, a.cover AS anime_cover, 
-                    COALESCE(NULLIF(a.poster, ''), ap_fb.fallback_poster) AS anime_poster,
+                    a.poster AS anime_poster,
                     a.hikka_poster AS anime_hikka_poster, 
                     a.year AS anime_year,
                     CASE 
@@ -1432,7 +1431,7 @@ class ReleaseRepository:
                     END AS event_type
                 FROM anime_releases r
                 {_ANIME_TITLE_LATERAL_SQL}
-                {_POSTER_FALLBACK_LATERAL_SQL}
+                {_RELEASE_POSTER_LATERAL_SQL}
                 WHERE EXTRACT(MONTH FROM r.start_date) = %s OR EXTRACT(MONTH FROM r.end_date) = %s
                 ORDER BY event_date ASC, r.title ASC;
                 """,
@@ -1516,16 +1515,16 @@ class ReleaseRepository:
     def get_latest_added_releases(limit: int = 8) -> List[Dict[str, Any]]:
         """Повертає останні додані на сайт релізи за датою створення."""
         sql = f"""
-            SELECT r.id, r.notion_id, r.title, r.status, r.poster, r.episodes, r.episodes_sub,
+            SELECT r.id, r.notion_id, r.title, r.status, COALESCE(NULLIF(r.poster, ''), ap_rel.release_poster) AS poster, r.episodes, r.episodes_sub,
                    r.created_time,
                    a.id as anime_id, a.title as anime_title, a.romaji as anime_romaji,
                    a.cover as anime_cover,
-                   COALESCE(NULLIF(a.poster, ''), ap_fb.fallback_poster) as anime_poster,
+                   a.poster as anime_poster,
                    a.hikka_poster as anime_hikka_poster,
                    a.format as anime_format, a.year as anime_year
             FROM anime_releases r
             {_ANIME_TITLE_LATERAL_SQL}
-            {_POSTER_FALLBACK_LATERAL_SQL}
+            {_RELEASE_POSTER_LATERAL_SQL}
             ORDER BY r.created_time DESC, r.id DESC
             LIMIT %s;
         """

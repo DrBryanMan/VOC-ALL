@@ -79,7 +79,7 @@ class SearchRepository:
                             JOIN release_teams rt ON rt.team_id = t.id 
                             WHERE rt.release_id = r.id
                         ), r.episodes) AS subtitle,
-                        COALESCE(r.poster, a.poster, a.hikka_poster, a.cover) AS image,
+                        COALESCE(r.poster, a.hikka_poster, a.cover, a.poster) AS image,
                         r.status AS badge,
                         COALESCE(a.score_mal, a.score_hikka) AS score
                     FROM anime_releases r

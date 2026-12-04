@@ -1,7 +1,10 @@
 /**
  * Release Card Component
  */
-import { escapeHtml, resolvePosterUrl, resolveReleasePosterUrl, renderCardTeamsLogos, BLANK_PIXEL, NO_POSTER_URL, renderCardQuickActions, renderCardQuickActionButtons } from './cardUtils.js';
+import { escapeHtml, resolvePosterUrl, resolveReleasePosterUrl, renderCardTeamsLogos, BLANK_PIXEL, renderCardQuickActions, renderCardQuickActionButtons } from './cardUtils.js';
+import { withBase } from '../../helpers/basePath.js';
+
+const NO_POSTER_URL = withBase('images/no-poster.svg');
 import { VOICE_TYPES, isSubtitledRelease, getReleaseVoiceCount, normalizeDubTag } from '../../helpers/metaOptions.js';
 import { isAdminAuthenticated } from '../adminAuth.js';
 import { canShowQuickIncrement, computeReleaseProgress } from '../../helpers/releaseEpisodesHelper.js';

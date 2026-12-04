@@ -22,7 +22,7 @@ import { renderAggregatorTab } from './admin/adminAggregator.js';
 import { renderTextCleanerTab } from './admin/adminTextCleaner.js';
 import { renderReleasesTableTab } from './admin/adminReleasesTable.js';
 import { escapeAttr } from '../helpers/formUtils.js';
-import { RELATION_BADGE_CLASSES } from './detailsUtils.js';
+import { RELATION_BADGE_CLASSES, escapeHtml } from './detailsUtils.js';
 
 export { RELATION_BADGE_CLASSES };
 

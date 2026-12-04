@@ -4,7 +4,7 @@
  */
 
 import { Api } from '../api.js';
-import { escapeHtml, resolvePosterUrl, initCardImagesReveal, BLANK_PIXEL } from './cards/cardUtils.js';
+import { escapeHtml, resolvePosterUrl, resolveReleasePosterUrl, normalizeImagePath, initCardImagesReveal, BLANK_PIXEL } from './cards/cardUtils.js';
 
 let currentMode = 'anime'; // 'anime' | 'release'
 
@@ -218,19 +218,22 @@ function renderRandomReleaseHero(container, rel) {
   }
 
   const anime = rel.anime_title ? { id: rel.anime_id, title: rel.anime_title } : (rel.anime_id ? { id: rel.anime_id, title: rel.anime_title || rel.title } : null);
-  const poster = rel.anime_poster || rel.anime_hikka_poster || rel.anime_cover || '';
-  const cover = rel.anime_cover || '';
+  const poster = resolveReleasePosterUrl(rel);
+  const cover = normalizeImagePath(rel.anime_cover) || '';
 
   const teamsHtml = rel.teams?.length 
-    ? rel.teams.map(t => `
+    ? rel.teams.map(t => {
+        const teamLogo = normalizeImagePath(t.logo);
+        return `
         <a href="#/team/${t.id}" class="release-team-card" title="${escapeHtml(t.name)}">
-          ${t.logo ? `<img src="${escapeHtml(t.logo)}" class="release-team-card-logo" alt="${escapeHtml(t.name)}">` : '<div class="release-team-card-logo-placeholder"><i class="bi bi-people"></i></div>'}
+          ${teamLogo ? `<img src="${escapeHtml(teamLogo)}" class="release-team-card-logo" alt="${escapeHtml(t.name)}">` : '<div class="release-team-card-logo-placeholder"><i class="bi bi-people"></i></div>'}
           <div class="release-team-card-info">
             <div class="release-team-card-name">${escapeHtml(t.name)}</div>
             ${t.is_collab ? `<span class="release-team-collab-badge"><i class="bi bi-stars"></i> Колаборація</span>` : ''}
           </div>
         </a>
-      `).join('')
+      `;
+      }).join('')
     : '<span style="color: var(--text-tertiary); font-size: var(--font-size-caption);">Команди для цього релізу не вказані.</span>';
 
   container.innerHTML = `

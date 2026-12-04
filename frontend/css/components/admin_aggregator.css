@@ -813,28 +813,6 @@
   color: var(--text-secondary);
 }
 
-/* Toast Notification */
-.agg-toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  background: var(--bg-card);
-  color: var(--text-primary);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-medium);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  font-family: var(--font-family);
-  font-size: var(--font-size-body);
-  font-weight: 500;
-  z-index: var(--z-toast);
-  animation: aggSlideUpFade 0.25s ease-out;
-  pointer-events: none;
-}
-
 @keyframes aggSlideUpFade {
   from {
     opacity: 0;
